@@ -118,7 +118,7 @@ Content-Type: application/json
 * Users must look up the IDs of referenced entities, and/or extract IDs from newly created upstream entities, for reference in subsequent uploads.
 
 
-## Option 2: Inline Upload with Temporary Identifiers
+# Option 2: Inline Upload with Temporary Identifiers
 
 
 Enables one-step uploads while handling new and existing records dynamically. May be best if simplicity is key and user expertise varies?
@@ -183,7 +183,7 @@ System's Responsibility:
 * Requires careful error handling to ensure partial failures don’t create inconsistent states.
 
 
-## Option 3: Pre-Validation Workflow
+# Option 3: Pre-Validation Workflow
 
 
 Gives users detailed control and review around handling existing vs new references. May be best if validation and feedback are critical?
@@ -201,12 +201,6 @@ Gives users detailed control and review around handling existing vs new referenc
 3. User confirms the upload via a `commit` endpoint (e.g., /community_classifications/commit).
   - Allows users to finalize uploads with new record details explicitly defined.
   - Reduces chance of unintended data creation or duplication.
-
-**Pros:**
-* Provides users with clear feedback before committing data.
-* Supports hybrid scenarios where both existing and new records are referenced.
-**Cons:**
-* Two-step workflow can add friction for users.
 
 **Step 1: Validation request.** The user submits a data file to a `/community_classifications/validate` endpoint. This file contains references to both existing and potentially new records.
 
@@ -373,7 +367,15 @@ Content-Type: application/json
 }
 ```
 
-## Option 4: Dynamic Inference and Deduplication
+**Pros:**
+* Provides users with clear feedback before committing data.
+* Supports hybrid scenarios where both existing and new records are referenced.
+
+**Cons:**
+* Two-step workflow can add friction for users.
+
+
+# Option 4: Dynamic Inference and Deduplication
 
 May be best if API efficiency and automation are paramount?
 
