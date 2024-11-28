@@ -39,7 +39,7 @@ Content-Type: application/json
 }
 ```
 
-### Step 2. Upload Community Types
+### Step 2: Upload Community Types
 User uploads new community types.
 
 **Request**
@@ -67,7 +67,8 @@ Content-Type: application/json
 }
 ```
 
-### Step 3. Upload Community Classifications
+### Step 3: Upload Community Classifications
+
 User uploads Classifications referencing existing Plot and Community Type IDs. In the example below, both of the `plot_id`s, and one of the `community_type_id`s, were those returned in the responses above; the other `community_type_id` is one that already exists in the database.
 
 **Request**
@@ -141,7 +142,7 @@ System's Responsibility:
   b. Map temporary IDs to real database IDs.
   c. Validate and create the Community Classifications using the mapped IDs.
 
-**Example Request:**
+**Request**
 ```json
 {[
   { 
@@ -163,7 +164,7 @@ System's Responsibility:
 
 **System Behavior:** If `plot_id` or `community_type_id` starts with `new_`, treat it as a new entry. Auto-create these records and return the final mappings in the response.
 
-**Response:**
+**Response**
 ```json
 {
   "status": "success",
@@ -183,12 +184,10 @@ System's Responsibility:
 * Requires careful error handling to ensure partial failures don’t create inconsistent states.
 
 
-# Option 3: Pre-Validation Workflow
+# Option 3: Two-phase Validate & Commit Workflow
 
 
 Gives users detailed control and review around handling existing vs new references. May be best if validation and feedback are critical?
-
-### Highlights
 
 **Validation Step:**
 * User uploads a file to the validation endpoint (e.g., `/community_classifications/validate`) including references to existing and/or new Plots and Community types.
@@ -198,13 +197,14 @@ Gives users detailed control and review around handling existing vs new referenc
   - Identifies data that will be auto-created (e.g., new Plots, Community Types).
 
 **Confirmation Step:**
-3. User confirms the upload via a `commit` endpoint (e.g., /community_classifications/commit).
+* User confirms the upload via a `commit` endpoint (e.g., /community_classifications/commit).
   - Allows users to finalize uploads with new record details explicitly defined.
   - Reduces chance of unintended data creation or duplication.
 
-**Step 1: Validation request.** The user submits a data file to a `/community_classifications/validate` endpoint. This file contains references to both existing and potentially new records.
+### Step 1: Validation request
+The user submits a data file to a `/community_classifications/validate` endpoint. This file contains references to both existing and potentially new records.
 
-**Sample validation request**
+**Request (Validation)**
 ```
 POST /community_classifications/validate
 Content-Type: application/json
@@ -230,11 +230,13 @@ Content-Type: application/json
 }
 ```
 
-**Step 2: Validation Response.** The system validates the data and returns a structured JSON response, showing:
+### Step 2: Validation Response
+
+The system validates the data and returns a structured JSON response, showing:
 * Resolved references.
 * Unresolved references requiring user action.
 
-**Sample validation response**
+**Response (Validation)**
 ```json
 {
   "status": "validation_complete",
@@ -287,9 +289,11 @@ Content-Type: application/json
 }
 ```
 
-**Step 3: Confirmation Request.** User reviews the validation results and confirms the creation of missing Plots and Community Types. The user updates the missing details for new records and submits the full dataset to the `/community_classifications/commit` endpoint.
+### Step 3: Confirmation Request
 
-**Sample confirmation request**
+User reviews the validation results and confirms the creation of missing Plots and Community Types. The user updates the missing details for new records and submits the full dataset to the `/community_classifications/commit` endpoint.
+
+**Request (Confirmation)**
 ```
 POST /community_classifications/commit
 Content-Type: application/json
@@ -331,10 +335,10 @@ Content-Type: application/json
 }
 ```
 
+### Step 4: Confirmation Response
+The system processes the data, creates new records where necessary, and finalizes the upload.
 
-**Step 4: Confirmation Response.** The system processes the data, creates new records where necessary, and finalizes the upload.
-
-**Sample confirmation response**
+**Response (Confirmation)**
 ```json
 {
   "status": "commit_success",
@@ -390,15 +394,7 @@ May be best if API efficiency and automation are paramount?
 2. Deduplicate references to avoid creating duplicates.
 3. Proceed to create new entries and associations.
 
-**Pros:**
-* Fully automated workflow.
-* Simplifies user experience.
-
-**Cons:**
-* Risk of unintended creation of duplicates if reference fields aren’t cleanly validated.
-* Relies heavily on high-performance database queries to avoid delays.
-
-### Step 1. Bulk Upload Request
+### Step 1: Bulk Upload Request
 
 The user sends a bulk upload request. The request includes:
 - Classifications referencing both existing and potentially new plots and community types.
@@ -441,7 +437,7 @@ Content-Type: application/json
 }
 ```
 
-### Step 2. Bulk Upload Response
+### Step 2: Bulk Upload Response
 
 The system processes the request, validates existing records, creates new records as needed, and links everything correctly.
 
@@ -553,3 +549,11 @@ Here's another example, this time with errors
   }
 }
 ```
+
+**Pros:**
+* Fully automated workflow.
+* Simplifies user experience.
+
+**Cons:**
+* Risk of unintended creation of duplicates if reference fields aren’t cleanly validated.
+* Relies heavily on high-performance database queries to avoid delays.
