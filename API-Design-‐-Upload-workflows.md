@@ -1,5 +1,9 @@
 We want to be able to support a workflow for users to bulk upload new records, where the uploaded data refers to multiple related VegBank entities. In the general case, some of these entities may already exist in the database, and some may not. For example, imagine a user wants to upload a batch of _Plots_, each of which has an associated _Plot Observation_ that belongs to a specific _Project_. From the database perspective, _plot observations_ cannot be inserted until the associated _plots_ and _projects_ have been inserted.
 
+Open questions:
+- Examples below all rely on accession codes as the API resource identifiers. Are we prepared to do this?
+- Examples below also rely on entities having some user-provided name/label/identifier (string field) that is assumed to be unique within the payload, although not necessarily within the database. These are used in API responses to provide the user with record-specific information such as actions taken, validation status, and errors, etc.
+
 
 # Option 1: Sequential Upload with References
 
@@ -156,9 +160,9 @@ System's Responsibility:
 
 1. User uploads all data in a single file (e.g., for Plot Observations), including temporary identifiers for new Plots and Projects.
 2. The system processes the upload in stages:
-  a. Create new Plots and Projects using temporary accession codes.
-  b. Map temporary accession codes to real database accession codes.
-  c. Validate and create the Plot Observations using the mapped accession codes.
+   + Create new Plots and Projects using temporary accession codes.
+   + Map temporary accession codes to real database accession codes.
+   + Validate and create the Plot Observations using the mapped accession codes.
 
 **Request**
 ```
@@ -201,7 +205,7 @@ Content-Type: application/json
       },
       "stratum_method": {
         "accession_code": "vb.sm.333",  // existing stratum method
-      ,}
+      },
       "observation_start_date": "2024-11-27",
       "topographic_position": "High slope"
     }
@@ -237,14 +241,14 @@ Content-Type: application/json
 
 Gives users detailed control and review around handling existing vs new references. May be best if validation and feedback are critical?
 
-**Validation Step:**
+**Validation phase**
 * User uploads a file to the validation endpoint (e.g., `/plot_observations/validate`) including references to existing and/or new Plots and Projects.
 * System validates the file and returns a report that:
   - Gives visibility into how new data interacts with the existing system.
   - Lists any unresolved references (e.g., plot_accession_code or project_accession_code not found) and potential issues before committing.
   - Identifies data that will be auto-created (e.g., new Plots, Projects).
 
-**Confirmation Step:**
+**Confirmation phase:**
 * User confirms the upload via a `commit` endpoint (e.g., /plot_observations/commit).
   - Allows users to finalize uploads with new record details explicitly defined.
   - Reduces chance of unintended data creation or duplication.
