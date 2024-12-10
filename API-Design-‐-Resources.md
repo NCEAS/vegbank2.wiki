@@ -19,6 +19,7 @@ Note: Most VegBank 1.0 examples below trace back to [this plot observation](http
 
 ### Plant name
 
+__*Note*__: Database table does not have `accessionCode`?
 ```json
 {
   `tbd`,
@@ -29,6 +30,7 @@ Note: Most VegBank 1.0 examples below trace back to [this plot observation](http
 
 ### Community name
 
+__*Note*__: Database table does not have `accessionCode`?
 ```json
 {
   `tbd`,
@@ -226,6 +228,9 @@ _Bound to a **Plot Observation**_
 ### Taxon Interpretation
 
 _Bound to both a **Plant Concept** and a **Taxon Observation** (and possibly a **Stem Location**), along with an associated **Party** and **Role** (and possibly **Reference**)_
+
+__*Note*__: Database table has `accessionCode`, but it's missing from the [ER diagram](http://vegbank.org/vegdocs/design/erd/vegbank_erd.pdf)?
+
 ```json
 {
   "plotObservation": `plotObservation`,
@@ -250,6 +255,8 @@ _Bound to both a **Plant Concept** and a **Taxon Observation** (and possibly a *
 
 ### Community Interpretation
 _Bound to both a **Community Concept** and a **Community Classification** (and possibly a **Reference**)_
+
+__*Note*__: Database table does not have `accessionCode`?
 ```json
 {
   "communityClassification": `communityClassification`,
@@ -266,6 +273,8 @@ _VegBank 1.0: Embedded in [Community Classification view](http://vegbank.org/get
 
 ### Classification Contributor
 _Bound to both a **Community Classification** and a **Party**  (and possibly a **Role**)_
+
+__*Note*__: Database table does not have `accessionCode`?
 ```json
 {
   `tbd`
