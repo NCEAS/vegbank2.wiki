@@ -333,11 +333,11 @@ The system validates the data and returns a structured JSON response, showing:
       "projects": [
         {
           "temp_accession_code": "vb.project.456",
-          "required_fields": ["project_name", "project_description", start_date"]
+          "required_fields": ["project_name", "project_description", "start_date"]
         },
         {
           "temp_accession_code": "vb.project.457",
-          "required_fields": ["project_name", "project_description", start_date"]
+          "required_fields": ["project_name", "project_description", "start_date"]
         }
       ]
     }
