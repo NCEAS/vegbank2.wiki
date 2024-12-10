@@ -1,8 +1,9 @@
 We want to be able to support a workflow for users to bulk upload new records, where the uploaded data refers to multiple related VegBank entities. In the general case, some of these entities may already exist in the database, and some may not. For example, imagine a user wants to upload a batch of _Plots_, each of which has an associated _Plot Observation_ that belongs to a specific _Project_. From the database perspective, _plot observations_ cannot be inserted until the associated _plots_ and _projects_ have been inserted.
 
 Open questions:
-- Examples below all rely on accession codes as the API resource identifiers. Are we prepared to do this?
-- Examples below also rely on entities having some user-provided name/label/identifier (string field) that is assumed to be unique within the payload, although not necessarily within the database. These are used in API responses to provide the user with record-specific information such as actions taken, validation status, and errors, etc.
+- Examples below all rely on **accession codes** as the API resource identifiers. Are we prepared to do this? Will this break down for any entities that we need to support, either because relevant backend DB table does not have an `accession_code` field, or because the field contains nulls in the existing database?
+- Examples below also rely on each entity type having some user-provided, non-null name/label/identifier (i.e., a string field) that is assumed to be unique within the payload, although not necessarily within the database. These are used in API responses to provide the user with meaningful record-specific information such as actions taken, validation status, and errors, etc. Are we okay with this? 
+- In API responses that itemize created entities, should we simply return each entity's `accession_code` string, or return an object that contains an accession code key-value pair, potentially with other information (e.g., accession codes of related entities)?
 
 
 # Option 1: Sequential Upload with References
