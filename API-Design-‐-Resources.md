@@ -1,6 +1,4 @@
-(The classification of entity types below is a bit over-simplistic, but I think still useful.)
-
-Note: VegBank 1.0 examples below are based on [this plot observation](http://vegbank.org/get/comprehensive/observation/113011).
+Note: Most VegBank 1.0 examples below trace back to [this plot observation](http://vegbank.org/get/comprehensive/observation/113011).
 
 ## Strong entities
 
@@ -12,7 +10,7 @@ Note: VegBank 1.0 examples below are based on [this plot observation](http://veg
   "placeName": "South Carolina",
   "placeCode": "n-us-sc",
   "reference": {`reference`},
-  "accession Code": "VB.NP.411.SOUTHCAROLINA"
+  "accessionCode": "VB.NP.411.SOUTHCAROLINA"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/namedplace/411)
@@ -57,7 +55,7 @@ Note: VegBank 1.0 examples below are based on [this plot observation](http://veg
 {
   "plantName": "Carya glabra",
   "reference": {`reference`},
-  "accession Code": "urn:lsid:cvs.bio.unc.edu:reference:36538-{7AC65A89-7222-4B0A-A501-F25E17C1BD6F}"
+  "accessionCode": "urn:lsid:cvs.bio.unc.edu:reference:36538-{7AC65A89-7222-4B0A-A501-F25E17C1BD6F}"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/plantconcept/391533)
@@ -70,8 +68,8 @@ Note: VegBank 1.0 examples below are based on [this plot observation](http://veg
 {
   "name": "Quercus hemisphaerica - Magnolia grandiflora - Carya pallida / Vaccinium arboreum / Chasmanthium sessiliflorum Forest",
   "reference": {`reference`},
-  "description": "This association represents upland forests with diverse overstory composition found in fire-protected areas of the Coastal Plain of South Carolina, Georgia and Florida, and possibly adjacent areas. Stands have been documented on gentle slopes on stream and river bluffs and near sinkholes. A number of different species may be encountered in the overstory of these stands; <i>Quercus hemisphaerica</i> is possibly the most constant and differential species. Other tree species may include <i>Pinus taeda, Magnolia grandiflora, Carya glabra, Carya pallida</i>, and <i>Quercus nigra</i>. In addition, <i>Quercus hemisphaerica</i> is common in all strata. Typical shrubs and small trees include <i>Persea borbonia, Persea palustris, Symplocos tinctoria</i>, and <i>Vaccinium arboreum</i>. Common shrubs are <i>Vaccinium arboreum, Vaccinium stamineum</i>, and <i>Serenoa repens</i>. Typical herbs include <i>Chasmanthium laxum, Chasmanthium sessiliflorum, Mitchella repens, Elephantopus elatus</i>, and <i>Dichanthelium commutatum</i>.",
-  "accession Code": "urn:lsid:vegbank.org:commConcept:33565-{6565F58F-E088-4C65-866B-E6C512E078EA}"
+  "description": "This association represents upland forests with diverse overstory composition found in...",
+  "accessionCode": "urn:lsid:vegbank.org:commConcept:33565-{6565F58F-E088-4C65-866B-E6C512E078EA}"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/commconcept/45970)
@@ -89,7 +87,7 @@ Note: VegBank 1.0 examples below are based on [this plot observation](http://veg
   "accessionCode": "..."
 }
 ```
-[_VegBank 1.0 example_](http://vegbank.org/get/std/party/512), [_example2_](http://vegbank.org/get/std/party/191319))
+[_VegBank 1.0 example_](http://vegbank.org/get/std/party/512), [_example2_](http://vegbank.org/get/std/party/191319)
 
 ---
 
@@ -114,7 +112,7 @@ Note: VegBank 1.0 examples below are based on [this plot observation](http://veg
 ```json
 {
   "stratumMethodName": "Carolina Vegetation Survey",
-  "stratumMethodDescription": "Stratum heights are constructed to reflect the vegetation of the plot. Foliage is then determined to belong to a stratum based only on height of the foliage, not the individual. Lifeform is not considered. An individual's foliage may be broken into different strata.",
+  "stratumMethodDescription": "Stratum heights are constructed to reflect the vegetation of the plot. Foliage is then...",
   "reference": {`reference`},
   "StratumTypes": [
     {
@@ -168,8 +166,13 @@ Note: VegBank 1.0 examples below are based on [this plot observation](http://veg
 
 ```json
 {
-  `tbd`,
-  "accessionCode": "..."
+  "projectName": "High Calcium coastal plain",
+  "projectDescription": "Peet & Wentworth",
+  "projectContributors": [
+    `projectContributor`,
+    `projectContributor`
+  ],
+  "accessionCode": "urn:lsid:cvs.bio.unc.edu:project:CVS.Pj.CVS-27"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/project/10525)
@@ -187,7 +190,7 @@ _Bound to a **Plot Observation**_
   "authorPlantName": "Carya glabra (P. Mill.) Sweet",
   "reference": `reference`,
   "taxonInferenceArea": "1000 m²",
-  "accessionCode": "[...](urn:lsid:cvs.bio.unc.edu:taxonObservation:40468-{62AA9F79-503C-4C11-89EF-74CB35BCACAC}2)"
+  "accessionCode": "urn:lsid:cvs.bio.unc.edu:taxonObservation:40468-{62AA9F79-503C-4C11-89EF-74CB35BCACAC}2"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/detail/taxonobservation/1865735)
@@ -254,7 +257,7 @@ _Bound to both a **Community Concept** and a **Community Classification** (and p
   "classFit": 4,
   "classConfidence": "",
   "communityAuthorityReference": `reference`,
-  "typal`: "no"  ## where does this come from??
+  "typal": "no"  ## where does this come from??
 }
 ```
 _VegBank 1.0: Embedded in [Community Classification view](http://vegbank.org/get/detail/commclass/48328)?_
