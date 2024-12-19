@@ -62,6 +62,10 @@ __*Note*__: Database table does not have `accessionCode`?
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/plantconcept/391533)
 
+Additional examples with non-standard characters:
+- [Aconitum ×bicolor Schult. (pro sp.)](http://vegbank.org/get/std/plantconcept/111801)
+- [Aconitum delphiniifolium DC. ssp. chamissonianum (Rchb.) Hultén](http://vegbank.org/get/std/plantconcept/111818)
+
 ---
 
 ### Community concept
