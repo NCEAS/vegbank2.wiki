@@ -6,67 +6,67 @@ Note: Most VegBank 1.0 examples below trace back to [this plot observation](http
 
 ```json
 {
-  "authorPlotCode": "027-02-0403",
-  "authorObsCode": "027-02-0403",
-  "locationAccuracy": "200 m",
-  "confidentialityStatus": "exact location",
-  "latitude": "32.576586567",
-  "longitude": "-81.328065036",
-  "authorLocation": "Webb Wildlife Center",
-  "StateOrProvince": "South Carolina",
-  "Country": "United States",
-  "namedPlaces": [
-    {`namedPlace`},
-    {`namedPlace`}
-  ],
-  "azimuth": 292,
-  "shape": "Rectangular",
-  "area": "1000 m²",
-  "permanence": "permanent plot",
-  "elevation": "10 m",
-  "elevationAccuracy": "10 m",
-  "slopeAspect": "(n/a, flat)",
-  "slopeGradient": "0",
-  "topographicPosition": "Low level",
-  "landform": "river flat",
-  "hydrologicRegime": "Temporarily flooded",
-  "observationStartDate": "15-May-1997",
-  "observationEndDate": "15-May-1997",
-  "dateAccuracy": "exact",
+  "accession_code": "...",
+  "plot": {
+    "accession_code": "...",
+    "author_plot_code": "027-02-0403",
+    "latitude": "32.576586567",
+    "longitude": "-81.328065036",
+    "location_accuracy": "200 m",
+    "confidentiality_status": "exact location",
+    "author_location": "Webb Wildlife Center",
+    "state_or_province": "South Carolina",
+    "country": "United States",
+    "named_places": [
+      {`named_place`},
+      {`named_place`}
+    ],
+    "azimuth": 292,
+    "shape": "Rectangular",
+    "area": "1000 m²",
+    "permanence": "permanent plot",
+    "elevation": "10 m",
+    "elevation_accuracy": "10 m",
+    "slope_aspect": "(n/a, flat)",
+    "slope_gradient": "0",
+    "topographic_position": "Low level",
+    "landform": "river flat"
+  },
+  "author_obs_code": "027-02-0403",
+  "hydrologic_regime": "Temporarily flooded",
+  "observation_start_date": "15-May-1997",
+  "observation_end_date": "15-May-1997",
+  "date_accuracy": "exact",
   "project": {`project`},
-  "coverMethod": {`coverMethod`},
-  "stratumMethod": {`stratumMethod`},
-  "stemSizeLimit": "0 cm",
-  "methodNarrative": "Carolina Vegetation Survey Standard...",
-  "taxonObservationArea": "1000 m²",
-  "coverDispersion": "subplot-contiguous",
-  "autoTaxonCover": "yes",
-  "stemObservationArea": "1000 m²",
-  "stemSampleMethod": "Full census",
-  "plotValidationLevel": "(2) classification plot: ...",
-  "disturbanceObs": [
+  "cover_method": {`coverMethod`},
+  "stratum_method": {`stratumMethod`},
+  "stem_size_limit": "0 cm",
+  "method_narrative": "Carolina Vegetation Survey Standard...",
+  "taxon_observation_area": "1000 m²",
+  "cover_dispersion": "subplot-contiguous",
+  "auto_taxon_cover": "yes",
+  "stem_observation_area": "1000 m²",
+  "stem_sample_method": "Full census",
+  "plot_validation_level": "(2) classification plot: ...",
+  "soil_taxon": {
+    "accession_code": "...",
+    "soil_name": "...",
+    "soil_level": "..."
+  },
+  "soil_obs": [
     {
-      "disturbanceType": "...",
-      "disturbanceIntensity": "...",
-      "disturbanceComment": "...",
+      "soil_horizon": "...",
+      "soil_texture": "...",
+      "soil_description": "..."
     },
   ],
-  "soilObs": [
+  "disturbance_obs": [
     {
-      "soilHorizon": "...",
-      "soilTexture": "...",
-      "soilDescription": "...",
+      "disturbance_type": "...",
+      "disturbance_intensity": "...",
+      "disturbance_comment": "..."
     },
-  ],
-  "soilTaxon": [
-    {
-      "soilName": "...",
-      "soilLevel": "...",
-      "accessionCode": "...",
-    },
-  ],
-  "plotAccessionCode": "...",
-  "obsAccessionCode": "..."
+  ]
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/comprehensive/observation/113011)
