@@ -75,11 +75,11 @@ Note: Most VegBank 1.0 examples below trace back to [this plot observation](http
 
 ```json
 {
-  "placeSystem": "region|state|province",
-  "placeName": "South Carolina",
-  "placeCode": "n-us-sc",
-  "reference": {`reference`},
-  "accessionCode": "VB.NP.411.SOUTHCAROLINA"
+  "accession_code": "VB.NP.411.SOUTHCAROLINA",
+  "place_system": "region|state|province",
+  "place_name": "South Carolina",
+  "place_code": "n-us-sc",
+  "reference": {`reference`}
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/namedplace/411)
@@ -113,7 +113,7 @@ __*Note*__: Database table does not have `accessionCode`?
 ```json
 {
   `tbd`,
-  "accessionCode": "..."
+  "accession_code": "..."
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/party/512)
@@ -124,9 +124,9 @@ __*Note*__: Database table does not have `accessionCode`?
 
 ```json
 {
-  "plantName": "Carya glabra",
-  "reference": {`reference`},
-  "accessionCode": "urn:lsid:cvs.bio.unc.edu:reference:36538-{7AC65A89-7222-4B0A-A501-F25E17C1BD6F}"
+  "accession_code": "urn:lsid:cvs.bio.unc.edu:reference:36538-{7AC65A89-7222-4B0A-A501-F25E17C1BD6F}",
+  "plant_name": "Carya glabra",
+  "reference": {`reference`}
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/plantconcept/391533)
@@ -141,10 +141,10 @@ Additional examples with non-standard characters:
 
 ```json
 {
+  "accession_code": "urn:lsid:vegbank.org:commConcept:33565-{6565F58F-E088-4C65-866B-E6C512E078EA}",
   "name": "Quercus hemisphaerica - Magnolia grandiflora - Carya pallida / Vaccinium arboreum / Chasmanthium sessiliflorum Forest",
   "reference": {`reference`},
-  "description": "This association represents upland forests with diverse overstory composition found in...",
-  "accessionCode": "urn:lsid:vegbank.org:commConcept:33565-{6565F58F-E088-4C65-866B-E6C512E078EA}"
+  "description": "This association represents upland forests with diverse overstory composition found in..."
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/commconcept/45970)
@@ -158,8 +158,8 @@ Additional examples with non-standard characters:
 
 ```json
 {
-  `tbd`,
-  "accessionCode": "..."
+  "accession_code": "...",
+  `tbd`
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/party/512), [_example2_](http://vegbank.org/get/std/party/191319)
@@ -170,12 +170,12 @@ Additional examples with non-standard characters:
 
 ```json
 {
-  "shortName": "NatureServe Biotics 2019",
+  "accession_code": "urn:lsid:vegbank.org:reference:36553-{79672A9E-3159-4713-B8C2-16F22FD013F4",
+  "short_name": "NatureServe Biotics 2019",
   "title": "Biotics Database",
-  "pubDate": "01-May-2019",
+  "pub_date": "01-May-2019",
   "publisher": "NatureServe",
-  "url": "http://www.natureserve.org/conservation-tools/biotics-5",
-  "accessionCode": "urn:lsid:vegbank.org:reference:36553-{79672A9E-3159-4713-B8C2-16F22FD013F4"
+  "url": "http://www.natureserve.org/conservation-tools/biotics-5"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/reference/36553)
@@ -186,22 +186,22 @@ Additional examples with non-standard characters:
 
 ```json
 {
-  "stratumMethodName": "Carolina Vegetation Survey",
-  "stratumMethodDescription": "Stratum heights are constructed to reflect the vegetation of the plot. Foliage is then...",
+  "accessionCode": "VB.SM.1.CAROLINAVEGETAT",
+  "stratum_method_name": "Carolina Vegetation Survey",
+  "stratum_method_description": "Stratum heights are constructed to reflect the vegetation of the plot. Foliage is then...",
   "reference": {`reference`},
-  "StratumTypes": [
+  "stratum_types": [
     {
-      "stratumIndex": "E",
-      "stratumName": "Emergent",
-      "stratumDescription": "Foliage generally greater than 35m high"
+      "stratum_index": "E",
+      "stratum_name": "Emergent",
+      "stratum_description": "Foliage generally greater than 35m high"
     },
     {
-      "stratumIndex": "H",
-      "stratumName": "Herb",
-      "stratumDescription": "Foliage generally less than 0.5m high"
+      "stratum_index": "H",
+      "stratum_name": "Herb",
+      "stratum_description": "Foliage generally less than 0.5m high"
     },
-  ],
-  "accessionCode": "VB.SM.1.CAROLINAVEGETAT"
+  ]
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/stratummethod/1)
@@ -212,25 +212,25 @@ Additional examples with non-standard characters:
 
 ```json
 {
-  "coverType": "Carolina Vegetation Survey",
+  "accession_code": "VB.CM.1.CAROLINAVEGETAT",
+  "cover_type": "Carolina Vegetation Survey",
   "reference": {`reference`},
-  "CoverTypes": [
+  "cover_types": [
     {
-      "coverCode": 1,
-      "lowerLimit": 0,
-      "upperLimit": 0.1,
-      "coverPercent": 0.05,
-      "indexDescription": "trace"
+      "cover_code": 1,
+      "lower_limit": 0,
+      "upper_limit": 0.1,
+      "cover_percent": 0.05,
+      "index_description": "trace"
     },
     {
-      "coverCode": 2,
-      "lowerLimit": 0.1,
-      "upperLimit": 1,
-      "coverPercent": 0.505,
-      "indexDescription": "0-1 percent"
+      "cover_code": 2,
+      "lower_limit": 0.1,
+      "upper_limit": 1,
+      "cover_percent": 0.505,
+      "index_description": "0-1 percent"
     },
-  ],
-  "accessionCode": "VB.CM.1.CAROLINAVEGETAT"
+  ]
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/covermethod/1)
@@ -241,13 +241,13 @@ Additional examples with non-standard characters:
 
 ```json
 {
-  "projectName": "High Calcium coastal plain",
-  "projectDescription": "Peet & Wentworth",
-  "projectContributors": [
+  "accession_code": "urn:lsid:cvs.bio.unc.edu:project:CVS.Pj.CVS-27",
+  "project_name": "High Calcium coastal plain",
+  "project_description": "Peet & Wentworth",
+  "project_contributors": [
     `projectContributor`,
     `projectContributor`
-  ],
-  "accessionCode": "urn:lsid:cvs.bio.unc.edu:project:CVS.Pj.CVS-27"
+  ]
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/std/project/10525)
@@ -261,11 +261,11 @@ Additional examples with non-standard characters:
 _Bound to a **Plot Observation**_
 ```json
 {
-  "plotObservation": `plotObservation`,
-  "authorPlantName": "Carya glabra (P. Mill.) Sweet",
+  "accession_code": "urn:lsid:cvs.bio.unc.edu:taxonObservation:40468-{62AA9F79-503C-4C11-89EF-74CB35BCACAC}",
+  "plot_observation": `plotObservation`,
+  "author_plant_name": "Carya glabra (P. Mill.) Sweet",
   "reference": `reference`,
-  "taxonInferenceArea": "1000 m²",
-  "accessionCode": "urn:lsid:cvs.bio.unc.edu:taxonObservation:40468-{62AA9F79-503C-4C11-89EF-74CB35BCACAC}2"
+  "taxon_inferenceArea": "1000 m²"
 }
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/detail/taxonobservation/1865735)
@@ -277,20 +277,21 @@ _Bound to a **Plot Observation**_
 _Bound to a **Plot Observation**_
 ```json
 {
-  "plotObservation": `plotObservation`,
-  "classStartDate": "10-Jun-2015",
+  "accession_code": "",
+  "plot_observation": `plotObservation`,
+  "class_start_date": "10-Jun-2015",
   "inspection": "no",
-  "tableAnalysis": "no",
-  "multivariateAnalysis": "no",
-  "CommunityInterpretations": [
+  "table_analysis": "no",
+  "multivariate_analysis": "no",
+  "community_interpretations": [
     `CommunityInterpretation`,
     `CommunityInterpretation`
   ],
-  "ClassificationContributors": [
+  "classification_contributors": [
     `party`,
     `party`
-  ],
-  "accessionCode": ""
+  ]
+}
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/detail/commclass/146833)
 
@@ -306,21 +307,22 @@ __*Note*__: Database table has `accessionCode`, but it's missing from the [ER di
 
 ```json
 {
-  "plotObservation": `plotObservation`,
-  "taxonObservation": `taxonObservation`,
-  "plantConcept": `plantConcept`,
-  "interpretationDate": "01-Oct-2008",
-  "Party": `party`,
-  "Role": `role`,
-  "interpretationType": "Taxonomic revision",
-  "originalInterpretation": "no",
-  "currentInterpretation": "no",
-  "taxonFit": "Good answer",
-  "taxonConfidence": "High",
-  "notesPublic": "f",
-  "notesMgt": "f",
-  "revisions": "f",
-  "accessionCode": "urn:lsid:cvs.bio.unc.edu:taxonInterpretation:40468-{6AA6BBAD-06D2-4494-9733-E4CAFDA299B0}"
+  "accession_code": "urn:lsid:cvs.bio.unc.edu:taxonInterpretation:40468-{6AA6BBAD-06D2-4494-9733-E4CAFDA299B0}",
+  "plot_observation": `plotObservation`,
+  "taxon_observation": `taxonObservation`,
+  "plant_concept": `plantConcept`,
+  "interpretation_date": "01-Oct-2008",
+  "party": `party`,
+  "role": `role`,
+  "interpretation_type": "Taxonomic revision",
+  "original_interpretation": "no",
+  "current_interpretation": "no",
+  "taxon_fit": "Good answer",
+  "taxon_confidence": "High",
+  "notes_public": "f",
+  "notes_mgt": "f",
+  "revisions": "f"
+}
 ```
 [_VegBank 1.0 example_](http://vegbank.org/get/detail/taxoninterpretation/2182699)
 
@@ -332,11 +334,11 @@ _Bound to both a **Community Concept** and a **Community Classification** (and p
 __*Note*__: Database table does not have `accessionCode`?
 ```json
 {
-  "communityClassification": `communityClassification`,
-  "communityConcept": `communityConcept`,
-  "classFit": 4,
-  "classConfidence": "",
-  "communityAuthorityReference": `reference`,
+  "community_classification": `communityClassification`,
+  "community_concept": `communityConcept`,
+  "class_fit": 4,
+  "class_confidence": "",
+  "community_authority_reference": `reference`,
   "typal": "no"  ## where does this come from??
 }
 ```
