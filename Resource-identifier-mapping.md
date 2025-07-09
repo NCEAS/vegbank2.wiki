@@ -18,16 +18,33 @@ Finally, for external linkages and identification, we could also support annotat
 
 To meet these requirements, we probably need a new table to manage identifiers and their mapping to various use cases. Here's a simple proposed `identifier` table that links external identifiers to internal accession codes, with a simple scheme for classifying each identifier by its type, and enforcing uniqueness of each identifier by type. We may want to add other fields to indicate the creator/etc, the date created/modified/etc, the status (active or not), etc, but these are left out for now.
 
+#### Option 1
+
 ```sql
 CREATE TABLE identifier (
     identifier_id SERIAL,
     resource_accession_code VARCHAR NOT NULL,  -- Reference to accession_code
+    identifier_type VARCHAR NOT NULL,          -- e.g., LSID, DOI, ORCID, ROR, LOCAL
+    identifier_value VARCHAR NOT NULL,         -- e.g., "10.1234/abcd", "0000-0002-1825-0097"
+    PRIMARY KEY (identifier_id)
+    UNIQUE (identifier_type, identifier_value) -- Prevent duplicate mappings
+);
+```
+
+#### Option 2
+
+```sql
+CREATE TABLE identifier (
+    identifier_id SERIAL,
+    table VARCHAR NOT NULL,                    -- Name of table holding the identified resource
+    resource_id INTEGER NOT NULL,              -- FK holding the PK of the resource?
     identifier_type VARCHAR NOT NULL,          -- e.g., DOI, ORCID, ROR, LOCAL
     identifier_value VARCHAR NOT NULL,         -- e.g., "10.1234/abcd", "0000-0002-1825-0097"
     PRIMARY KEY (identifier_id)
     UNIQUE (identifier_type, identifier_value) -- Prevent duplicate mappings
 );
 ```
+
 ### Appendix: Tables with `accessionCode`
 
 (This is WIP -- need to complete/verify)
