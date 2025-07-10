@@ -83,7 +83,7 @@ CREATE TABLE identifier (
 
 We want to change the canonical accession code format to the following: 
 
-<2 Character Table Code>.<Primary Key>
+2 Character Table Code.Primary Key
 
 This allows us to infer the accession code of foreign keys without doing a join. For example, I query taxon observations and get back an observation ID. I can then just return to the user OB.<observation_id> and save the extra join to the observation table. 
 
