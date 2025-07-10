@@ -75,3 +75,58 @@ CREATE TABLE identifier (
 - `graphic`
 - `note`
 
+
+
+### Proposal
+
+#### New Accession Code Format
+
+We want to change the canonical accession code format to the following: 
+
+<2 Character Table Code>.<Primary Key>
+
+This allows us to infer the accession code of foreign keys without doing a join. For example, I query taxon observations and get back an observation ID. I can then just return to the user OB.<observation_id> and save the extra join to the observation table. 
+
+#### Create new Identifiers Table
+
+| Table Code      | Primary Key | Identifier                                                                     |
+|-----------------|-------------|--------------------------------------------------------------------------------|
+|OB               |9999         |urn:lsid:cvs.bio.unc.edu:observation:7297-{21013588-2F2E-47FA-947A-FBD3C1B376AB}|
+|OB               |9999         |OB.9999                                                                         |
+|PL               |1234         |VB.PL.48373.VZ17QEZ6PVLCDPY                                                     |
+
+
+The identifier table will be available via the resolution service: api.vegbank.org/cite/<accession_code>. Old vegbank.org/cite urls will also need to be set to redirect here. This table will need to be indexed on the identifier field. If we need a service that relates a resource back to its identifiers in this table, we'll also need to index the other two fields. 
+
+Under this model, we will not be backfilling the existing null accession code fields. In fact we essentially are no longer using the existing accession code fields on the individual tables as everything will be accessible via its table code and primary key. This also allows for accessing tables that do not currently have accession codes should we want to do that.  
+
+The only situation where the above table is queried from an endpoint is during a resolution service. In this case, a user has some old format accession code, they will hit the above service url with their old code and either be redirected immediately to the appropriate resource or receive the appropriate accession code to do it themselves. 
+
+##### Join concerns
+The only case we would have to do large scale joins to this new table would be if we decided we wanted legacy accession codes returned on bulk requests, which I don't believe is necessary. Our new queries will return current format accession codes for all records that have foreign keys, and a user could take those keys and resolve them to legacy codes through the /cite endpoint. We could also return legacy codes on single entity requests (like /plot-observation/<accession_code> with little to no overhead if necessary. 
+
+#### Use Cases
+1. User has old accession code they need to resolve to an existing record. They pass that accession code to the resolution service and get the current info back.
+2. User has a new identifier (like a DOI) that they need to add to an existing record
+- User provides an existing accession code and their new identifier, we do a lookup in the identifier table and create a new row associated with that primary key and table code. This will happen either as a post request to /cite or on a separate endpoint altogether. 
+3. User has a new format accession code (ex. OB.9999)
+- This user can either go directly to api.vegbank.org/plot-observations/OB.9999 to receive the data, or they can also hit api.vegbank.org/cite/OB.9999 which will give them a redirect them to the appropriate resource URL. 
+
+
+#### Creating the Identifier Table
+1. Take every existing accession code and add a row to the identifier table with the code, primary key and table code. Add a second row with the table code, primary key, and the joined new accession code format (ex. OB.9999) This will result with every record with an existing accession code having 2 records in the table. 
+2. Take every record with a null accession code and add a new row with the new accession code format (Table Code.PK). This will result in every record with a null accession code having one row in the table. 
+
+#### Adding new records
+1. When a new record is inserted into a table that is accessible, also insert a new record into the identifier table with the Table Code.PK format. 
+
+#### Questions
+
+- [ ] Do we need a column in the identifier table for URLs? 
+
+- [ ] For existing accession codes for plot, we don't currently have an endpoint in the design that resolves these. Only Observation accession codes are resolvable. Do we need a plot endpoint for this reason?
+
+- [ ] Do we need an identifier type field? If a hypothetical user wanted just the lsid identifiers for a given record, would we need an ID type field, or do we just want the resolution service to return all the different identifiers for a record along with its correct resource resolution? 
+ 
+- [ ] Do we need to have the full human readable name of the table in a separate field?
+
