@@ -89,11 +89,11 @@ This allows us to infer the accession code of foreign keys without doing a join.
 
 #### Create new Identifiers Table
 
-| Table Code      | Primary Key | Identifier                                                                     |
-|-----------------|-------------|--------------------------------------------------------------------------------|
-|OB               |9999         |urn:lsid:cvs.bio.unc.edu:observation:7297-{21013588-2F2E-47FA-947A-FBD3C1B376AB}|
-|OB               |9999         |OB.9999                                                                         |
-|PL               |1234         |VB.PL.48373.VZ17QEZ6PVLCDPY                                                     |
+| Table Code      | Primary Key |Identifier Type| Identifier                                                                     |
+|-----------------|-------------|---------------|--------------------------------------------------------------------------------|
+|OB               |9999         |LSID           |urn:lsid:cvs.bio.unc.edu:observation:7297-{21013588-2F2E-47FA-947A-FBD3C1B376AB}|
+|OB               |9999         |AccessionCode  |OB.9999                                                                         |
+|PL               |1234         |AccessionCode  |VB.PL.48373.VZ17QEZ6PVLCDPY                                                     |
 
 
 The identifier table will be available via the resolution service: api.vegbank.org/cite/<accession_code>. Old vegbank.org/cite urls will also need to be set to redirect here. This table will need to be indexed on the identifier field. If we need a service that relates a resource back to its identifiers in this table, we'll also need to index the other two fields. 
@@ -124,9 +124,11 @@ The only case we would have to do large scale joins to this new table would be i
 
 - [ ] Do we need a column in the identifier table for URLs? 
 
+
 - [ ] For existing accession codes for plot, we don't currently have an endpoint in the design that resolves these. Only Observation accession codes are resolvable. Do we need a plot endpoint for this reason?
 
-- [ ] Do we need an identifier type field? If a hypothetical user wanted just the lsid identifiers for a given record, would we need an ID type field, or do we just want the resolution service to return all the different identifiers for a record along with its correct resource resolution? 
+- [x] Do we need an identifier type field? If a hypothetical user wanted just the lsid identifiers for a given record, would we need an ID type field, or do we just want the resolution service to return all the different identifiers for a record along with its correct resource resolution? ANSWERED: We do, it's been added to the above example table. 
+- [ ] Do we want different identifier types for the old accession code format and the new one? (VB.Ob.9999.EXAMPLE vs Ob.9999)
  
 - [ ] Do we need to have the full human readable name of the table in a separate field?
 
