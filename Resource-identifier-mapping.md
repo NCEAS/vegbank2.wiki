@@ -128,7 +128,7 @@ The only case we would have to do large scale joins to this new table would be i
 - [ ] For existing accession codes for plot, we don't currently have an endpoint in the design that resolves these. Only Observation accession codes are resolvable. Do we need a plot endpoint for this reason?
 
 - [x] Do we need an identifier type field? If a hypothetical user wanted just the lsid identifiers for a given record, would we need an ID type field, or do we just want the resolution service to return all the different identifiers for a record along with its correct resource resolution? ANSWERED: We do, it's been added to the above example table. 
-- [ ] Do we want different identifier types for the old accession code format and the new one? (VB.Ob.9999.EXAMPLE vs Ob.9999)
+- [x] Do we want different identifier types for the old accession code format and the new one? (VB.Ob.9999.EXAMPLE vs Ob.9999) ANSWERED: We do want different names, as it will allow us to potentially create a "preferred" identifier type, which could be our accession code, or DOIs, or anything else in the future should the need arise. We could display these differently on the front end. 
  
 - [ ] Do we need to have the full human readable name of the table in a separate field?
 
