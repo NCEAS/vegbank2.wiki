@@ -6,48 +6,48 @@ Draft JSON response after (successful) bulk upload:
 {
   "counts": {
     "ob": {
-	  "inserted": 3
+      "inserted": 3
     },
     "pl": {
-	  "inserted": 1,
-	  "matched": 1
-	}
+      "inserted": 1,
+      "matched": 1
+    }
   },
   "resources": {
     "ob": [
-	  {
-	    "user_code": "myobservation1",
-	    "pl_code": "ob.1001",
-	    "author_obs_code": "my first plot observation",
-	    "action": "inserted"
-	  },
-	  {
-	    "user_code": "myobservation2",
-	    "pl_code": "ob.1002",
-	    "author_obs_code": "my second plot observation",
-	    "action": "inserted"
-	  },
-	  {
-	    "user_code": "myobservation3",
-	    "pl_code": "ob.1003",
-	    "author_obs_code": "my third plot observation",
-	    "action": "inserted"
-	  },
-	],
-	"pl": [
-	  {
-	    "user_code": "myplot1",
-	    "pl_code": "pl.51",
-	    "author_plot_code": "some new plot",
-	    "action": "inserted"
-	  },
-	  {
-	    "user_code": "pl.23",
-	    "pl_code": "pl.23",
-	    "author_plot_code": "some existing plot",
-	    "action": "matched"
-	  }
-	]
+      {
+        "user_code": "myobservation1",
+        "pl_code": "ob.1001",
+        "author_obs_code": "my first plot observation",
+        "action": "inserted"
+      },
+      {
+        "user_code": "myobservation2",
+        "pl_code": "ob.1002",
+        "author_obs_code": "my second plot observation",
+        "action": "inserted"
+      },
+      {
+        "user_code": "myobservation3",
+        "pl_code": "ob.1003",
+        "author_obs_code": "my third plot observation",
+        "action": "inserted"
+      }
+    ],
+    "pl": [
+      {
+        "user_code": "myplot1",
+        "pl_code": "pl.51",
+        "author_plot_code": "some new plot",
+        "action": "inserted"
+      },
+      {
+        "user_code": "pl.23",
+        "pl_code": "pl.23",
+        "author_plot_code": "some existing plot",
+        "action": "matched"
+      }
+    ]
   }
 }
 ```
