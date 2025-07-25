@@ -1,3 +1,60 @@
+# Current design proposal
+
+Draft JSON response after (successful) bulk upload:
+
+```json
+{
+  "counts": {
+    "ob": {
+	  "inserted": 3
+    },
+    "pl": {
+	  "inserted": 1,
+	  "matched": 1
+	}
+  },
+  "resources": {
+    "ob": [
+	  {
+	    "user_code": "myobservation1",
+	    "pl_code": "ob.1001",
+	    "author_obs_code": "my first plot observation",
+	    "action": "inserted"
+	  },
+	  {
+	    "user_code": "myobservation2",
+	    "pl_code": "ob.1002",
+	    "author_obs_code": "my second plot observation",
+	    "action": "inserted"
+	  },
+	  {
+	    "user_code": "myobservation3",
+	    "pl_code": "ob.1003",
+	    "author_obs_code": "my third plot observation",
+	    "action": "inserted"
+	  },
+	],
+	"pl": [
+	  {
+	    "user_code": "myplot1",
+	    "pl_code": "pl.51",
+	    "author_plot_code": "some new plot",
+	    "action": "inserted"
+	  },
+	  {
+	    "user_code": "pl.23",
+	    "pl_code": "pl.23",
+	    "author_plot_code": "some existing plot",
+	    "action": "matched"
+	  }
+	]
+  }
+}
+```
+
+
+# Original design proposals
+
 We want to be able to support a workflow for users to bulk upload new records, where the uploaded data refers to multiple related VegBank entities. In the general case, some of these entities may already exist in the database, and some may not. For example, imagine a user wants to upload a batch of _Plots_, each of which has an associated _Plot Observation_ that belongs to a specific _Project_. From the database perspective, _plot observations_ cannot be inserted until the associated _plots_ and _projects_ have been inserted.
 
 Open questions:
@@ -6,7 +63,7 @@ Open questions:
 - In API responses that itemize created entities, should we simply return each entity's `accession_code` string, or return an object that contains an accession code key-value pair, potentially with other information (e.g., accession codes of related entities)?
 
 
-# Option 1: Sequential Upload with References
+## Option 1: Sequential Upload with References
 
 
 **Summary:** User first uploads Plots and Projects (i.e., the independent entities, in some order), then uploads Plot Observations (i.e., the dependent entities). In the simplest form of this implementation, it is always assumed that uploaded records are _new_ records to be inserted. In other words, the system is not responsible for determining whether an entity is already present in the database.
@@ -142,7 +199,7 @@ Content-Type: application/json
 * Users must look up the accession codes of referenced entities in advance, and/or extract accession codes from newly created upstream entities, for reference in subsequent uploads.
 
 
-# Option 2: Inline Upload with Temporary Identifiers
+## Option 2: Inline Upload with Temporary Identifiers
 
 
 Enables one-step uploads while handling new and existing records dynamically. May be best if simplicity is key and user expertise varies?
@@ -237,7 +294,7 @@ Content-Type: application/json
 * Requires careful error handling to ensure partial failures don’t create inconsistent states.
 
 
-# Option 3: Two-phase Validate & Commit Workflow
+## Option 3: Two-phase Validate & Commit Workflow
 
 
 Gives users detailed control and review around handling existing vs new references. May be best if validation and feedback are critical?
@@ -434,7 +491,7 @@ The system processes the data, creates new records where necessary, and finalize
 * Two-step workflow can add friction for users.
 
 
-# Option 4: Dynamic Inference and Deduplication
+## Option 4: Dynamic Inference and Deduplication
 
 May be best if API efficiency and automation are paramount?
 
