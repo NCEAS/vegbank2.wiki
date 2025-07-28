@@ -4,15 +4,49 @@
 - partymember
 - referencealtident
 
-# Roles
+# Projects (pj: project)
+
+```sql
+select count(*),
+       count(projectname) as n_name,
+       count(distinct projectname) as n_distinct_name,
+       count(projectdescription) as n_description,
+       count(startdate) as n_start,
+       count(stopdate) as n_stop
+  from project;
+/*
+ count | n_name | n_distinct_name | n_description | n_start | n_stop
+-------+--------+-----------------+---------------+---------+--------
+   261 |    261 |             256 |           234 |      73 |     70
+*/
+```
+
+```sql
+select projectname,
+       count(*),
+       array_agg(project_id order by project_id)
+  from project
+  group by projectname
+  having 1 < count(*);
+/*
+           projectname           | count |      array_agg
+---------------------------------+-------+---------------------
+ Congaree River Floodplain       |     2 | {10544,10555}
+ FMNF - NatureServe              |     2 | {10515,10533}
+ Longleaf - Fall-line Sandhills  |     3 | {10520,10522,10541}
+ Pawnee Grassland Classification |     2 | {10517,10558}
+*/
+```
+
+
+# Roles (ro: aux_role)
 
 ```sql
 select 'ar.' || role_id as ar_code,
        rolecode
   from aux_role
   order by role_id;
-```
-```
+/*
  ar_code |       rolecode
 ---------+-----------------------
  ar.16   | Author
@@ -36,6 +70,7 @@ select 'ar.' || role_id as ar_code,
  ar.54   | System manager
  ar.55   | Taxonomist
  ar.56   | Data aggregator
+*/
 ```
 
 ```sql
@@ -46,8 +81,7 @@ select 'ar.' || role_id as ar_code,
   left join aux_role using (role_id)
   group by role_id, rolecode
   order by count(*) desc;
-```
-```
+/*
  ar_code |      rolecode      | count
 ---------+--------------------+-------
  ar.18   | PI                 |   146
@@ -61,6 +95,7 @@ select 'ar.' || role_id as ar_code,
  ar.36   | Plot author        |     1
  ar.56   | Data aggregator    |     1
  ar.43   | Field assistant    |     1
+*/
 ```
 
 ```sql
@@ -71,8 +106,7 @@ select 'ar.' || role_id as ar_code,
   left join aux_role using (role_id)
   group by role_id, rolecode
   order by count(*) desc;
-```
-```
+/*
        rolecode        | count
 -----------------------+-------
  Plot author           | 63242
@@ -88,6 +122,7 @@ select 'ar.' || role_id as ar_code,
  Guide                 |    42
  Taxonomist            |    41
  Land owner            |     1
+*/
 ```
 
 ```sql
@@ -98,8 +133,7 @@ select 'ar.' || role_id as ar_code,
   left join aux_role using (role_id)
   group by role_id, rolecode
   order by count(*) desc;
-```
-```
+/*
        rolecode       | count
 ----------------------+-------
  Classifier           | 44125
@@ -108,6 +142,7 @@ select 'ar.' || role_id as ar_code,
                       |   344
  Computer (automated) |     9
  Data Manager         |     1
+*/
 ```
 
 ```sql
@@ -118,8 +153,7 @@ select 'ar.' || role_id as ar_code,
   left join aux_role using (role_id)
   group by role_id, rolecode
   order by count(*) desc;
-```
-```
+/*
      rolecode     |  count
 ------------------+---------
  Data Manager     | 1044926
@@ -130,6 +164,7 @@ select 'ar.' || role_id as ar_code,
  Data aggregator  |   58921
  Taxonomist       |    1779
  Plot contributor |     532
+*/
 ```
 
 ```sql
@@ -140,9 +175,9 @@ select 'ar.' || role_id as ar_code,
   left join aux_role using (role_id)
   group by role_id, rolecode
   order by count(*) desc;
-```
-```
+/*
    rolecode   | count
 --------------+-------
  Data Manager |  3814
+*/
 ```
