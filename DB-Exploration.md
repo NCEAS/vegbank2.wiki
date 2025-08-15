@@ -1,8 +1,162 @@
 # Empty tables
 
-- note
+- commlineage
+- plantlineage
 - partymember
 - referencealtident
+- note
+
+# Community Concepts (cc: commconcept)
+
+## NVC community concepts
+
+In the original VegBank system, it appears NVC "Standard" concepts are those associated with a currently accepted comm status record that links to party `VB.Py.512.NATURESERVE`. For example, see:
+- [Here](https://github.com/NCEAS/vegbank/blob/master/src/sql/periodic_cron_sql.sql#L42) for a query that counts the number of NVC community concepts in VegBank, using this party. This statistic is reported on the original homepage.
+- [Here](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L254) for definition of standard commname views, again limited to this party.
+
+Consider the following:
+```sql
+SELECT cu.commname AS code,
+       LEFT(cc.commname, 50) || '...' AS name,
+       cc.d_obscount
+  FROM commconcept cc
+  JOIN commstatus cs USING (commconcept_id)
+  JOIN party py USING (party_id)
+  JOIN commusage cu USING (commconcept_id)
+  WHERE cu.classsystem = 'Code'
+    AND LOWER(py.accessioncode) = 'vb.py.512.natureserve'
+    AND cs.commconceptstatus='accepted'
+    AND cs.stopdate is null
+  ORDER BY cc.d_obscount DESC
+  LIMIT 20;
+/*
+    code    |                         name                          | d_obscount
+------------+-------------------------------------------------------+------------
+ CEGL006271 | Quercus (montana, coccinea) / Kalmia latifolia / (... |        362
+ CEGL007543 | Liriodendron tulipifera - Betula lenta - Tsuga can... |        348
+ CEGL007267 | Quercus montana - (Quercus rubra) - Carya spp. / O... |        324
+ CEGL007230 | Quercus alba - Quercus (rubra, montana) / Rhododen... |        294
+ CEGL008475 | Quercus alba - Quercus rubra - Carya tomentosa / V... |        289
+ CEGL007710 | Liriodendron tulipifera - Fraxinus americana - (Ae... |        250
+ CEGL007097 | Pinus pungens - Pinus rigida - (Quercus montana) /... |        204
+ CEGL006075 | Fagus grandifolia - Quercus (alba, rubra) - Liriod... |        195
+ CEGL007692 | Quercus alba - Quercus rubra - Quercus montana / C... |        187
+ CEGL007695 | Aesculus flava - Acer saccharum - (Tilia americana... |        186
+ CEGL005222 | Liriodendron tulipifera - Tilia americana var. het... |        185
+ CEGL006299 | Quercus montana - (Quercus coccinea, Quercus rubra... |        184
+ CEGL002445 | Pinus strobus / Acer spicatum - Corylus cornuta Fo... |        178
+ CEGL004996 | Pinus (pungens, rigida) - Quercus montana / (Querc... |        169
+ CEGL007300 | Quercus rubra / (Vaccinium simulatum, Rhododendron... |        150
+ CEGL006286 | Quercus montana - Quercus rubra / Rhododendron max... |        137
+ CEGL002446 | Picea glauca - Abies balsamea / Acer spicatum / Ru... |        127
+ CEGL006282 | Quercus montana - Quercus (rubra, velutina) / Vacc... |        126
+ CEGL006057 | Quercus montana - Quercus rubra / Hamamelis virgin... |        125
+ CEGL008645 | Quercus douglasii / Bromus sp. - Daucus pusillus W... |        125
+*/
+```
+
+As of the VegBank transition, there are:
+- 10,695 of these so-called standard NVC concepts
+  - 1,703 have at least one associated plot observation
+  - Of these, 1,680 are Associations (based on having a CEGL code) and 23 are Alliances (based on having A codes) ... though note that 54 of the CEGL code records are missing `commStatus.commLevel` (the rest have 'Alliance' or 'Association' comm levels, as expected)
+- An additional 22,835 comm concept records are accepted but have a non-null stop date
+- An additional 1,819 comm concept records have no stop date but are not accepted
+- An additional 348 comm concept records are not accepted and have a non-null stop date
+- Hence a total of 35,697 comm concept records are associated with party `VB.Py.512.NATURESERVE`, included both records that are current/accepted and those that are not
+
+With that in mind, consider the following breakdown:
+
+```sql
+SELECT LOWER(py.accessioncode) = 'vb.py.512.natureserve' AS is_natureserve,
+       LOWER(cs.commconceptstatus) as status,
+       cs.stopdate IS NOT NULL as has_stopped,
+       COUNT(*) AS n_records,
+       COUNT(DISTINCT cc.commconcept_id) AS n_comm_concepts
+  FROM commconcept cc
+  LEFT JOIN commstatus cs USING (commconcept_id)
+  LEFT JOIN party py USING (party_id)
+  GROUP BY LOWER(py.accessioncode) = 'vb.py.512.natureserve',
+           LOWER(cs.commconceptstatus),
+           cs.stopdate IS NOT NULL
+  ORDER BY is_natureserve DESC,
+           LOWER(cs.commconceptstatus),
+           cs.stopdate IS NOT NULL;
+/*
+ is_natureserve |    status    | has_stopped | n_records | n_comm_concepts
+----------------+--------------+-------------+-----------+-----------------
+                |              | f           |        33 |              33
+ t              | accepted     | f           |     10695 |           10695 -- Current accepted NVC
+ t              | accepted     | t           |     22833 |           22833 -- Obsolete accepted NVC?
+ t              | not accepted | f           |       361 |             361 -- Current not accepted NVC
+ t              | not accepted | t           |         4 |               4 -- Obsolete not accepted NVC?
+ t              | provisional  | f           |      1458 |            1458 -- Current provisional NVC
+ t              | provisional  | t           |       344 |             344 -- Obsolete provisional NVC?
+ f              | accepted     | f           |      2213 |            2100 -- Current undetermined non-NVC **note duplicates**
+ f              | undetermined | f           |      1133 |            1133 -- Current undetermined non-NVC
+*/
+```
+
+## Non-NVC concepts (apparently)
+
+Of the 38,961 total community concepts, 35,695 are associated with NVC per the party designation above, leaving 3,266 remaining concepts.
+```sql
+SELECT py.accessioncode = 'VB.Py.512.NATURESERVE' AS is_nvc,
+       COUNT(DISTINCT commconcept_id) AS n_cc_ids,
+       COUNT(*) AS n_records
+  FROM commconcept cc
+  LEFT JOIN commstatus cs USING (commconcept_id)
+  LEFT JOIN party py USING (party_id)
+  GROUP BY py.accessioncode = 'VB.Py.512.NATURESERVE'
+  ORDER BY n_cc_ids desc;
+/*
+ is_nvc | n_cc_ids | n_records
+--------+----------+-----------
+ t      |    35695 |     35695
+ f      |     3233 |      3346
+        |       33 |        33
+*/
+```
+
+These associated comm status records collectively come from ~12 contributing parties.
+```sql
+SELECT py.givenname,
+       py.surname,
+       COUNT(DISTINCT commconcept_id),
+       COUNT(*)
+  FROM commconcept cc
+  LEFT JOIN commstatus cs USING (commconcept_id)
+  LEFT JOIN party py USING (party_id)
+  WHERE py.accessioncode IS NULL
+     OR py.accessioncode <> 'VB.Py.512.NATURESERVE'
+  GROUP BY py.givenname,
+           py.surname
+  ORDER BY COUNT(DISTINCT commconcept_id) DESC;
+-- results not shown here
+```
+
+## Misc
+
+Note there are 56 comm concepts (all of which are non-NVC concepts) with more than one comm status record; in all cases the comm concept status is 'accepted' with no stopdate, so these appear to be unintentional duplicates.
+```sql
+SELECT cc.commconcept_id,
+       COUNT(*) n_status_records
+  FROM commconcept cc
+  JOIN commstatus cs USING (commconcept_id)
+  GROUP BY commconcept_id
+  HAVING 1 < count(*);
+```
+
+On a related note, 83 comm concepts (this time included 2 NVC concepts, but of which are accepted but obsolete) have multiple commusage records for class system "Code" -- and in all cases, the codes themselves (i.e., commname values) are identical across the repeated records.
+```sql
+SELECT cc.commconcept_id,
+       COUNT(*) n_usage_code_records,
+       COUNT(DISTINCT cu.commname) n_distinct_codes
+  FROM commconcept cc
+  JOIN commusage cu USING (commconcept_id)
+  WHERE LOWER(cu.classsystem) = 'code'
+  GROUP BY commconcept_id
+  HAVING 1 < count(*);
+```
 
 # Projects (pj: project)
 
