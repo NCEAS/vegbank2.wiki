@@ -158,6 +158,83 @@ SELECT cc.commconcept_id,
   HAVING 1 < count(*);
 ```
 
+# Community Classifications
+
+### (1) How many classifications per observation?
+
+Of our ~115K plot observations, nearly 20K do not have a community classification. Of the ~95K plot observations that _do_ have a community classification, 95% have exactly one, but another 4K have two classifications, and the remaining several hundred have between 3-10 classifications.
+
+```sql
+SELECT n_classifications,
+       COUNT(*)
+  FROM (
+     SELECT observation_id,
+            COUNT(cl.observation_id) AS n_classifications
+       FROM observation
+       LEFT JOIN commclass cl USING (observation_id)
+       GROUP BY observation_id)
+  GROUP BY n_classifications
+  ORDER BY n_classifications;
+/*
+ n_classifications | count
+-------------------+-------
+                 0 | 19933
+                 1 | 91011
+                 2 |  3955
+                 3 |   301
+                 4 |    99
+                 5 |    43
+                 6 |   132
+                 7 |    11
+                 8 |   134
+                 9 |     1
+                10 |     4
+*/
+```
+
+### (2) How many interpretations per classification?
+
+Of our ~102K comm classifications, all but 350 have a community interpretation. These almost all have exactly one interpretation, but ~600 have 2-5 interpretations.
+
+```sql
+SELECT n_interpretations,
+       COUNT(*)
+  FROM (
+     SELECT commclass_id,
+            COUNT(ci.commclass_id) AS n_interpretations
+       FROM commclass
+       LEFT JOIN comminterpretation ci USING (commclass_id)
+       GROUP BY commclass_id)
+  GROUP BY n_interpretations
+  ORDER BY n_interpretations;
+/*
+ n_interpretations | count
+-------------------+--------
+                 0 |    352
+                 1 | 101477
+                 2 |    445
+                 3 |     85
+                 4 |      1
+                 5 |     65
+*/
+```
+
+### (3) Do all of these interpretations link to a community concept?
+
+Almost ... but not quite!
+```sql
+SELECT commconcept_id IS NOT NULL AS has_comm_concept,
+       COUNT(*)
+   FROM comminterpretation
+   GROUP BY commconcept_id IS NOT NULL;
+/*
+ has_comm_concept | count
+------------------+--------
+ f                |     63
+ t                | 102888
+*/
+```
+
 # Projects (pj: project)
 
 ```sql
