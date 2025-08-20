@@ -220,7 +220,8 @@ SELECT 'cc.' || cc.commconcept_id AS cc_code,
   JOIN commstatus cs USING (commstatus_id)
   LEFT JOIN party py USING (party_id)
   LEFT JOIN commusage cu USING (commstatus_id)
-  WHERE cu.classsystem = 'Code';
+  WHERE cu.classsystem = 'Code'
+    AND cu.usagestop IS NULL;
 /*
  cc_code  |  commlevel  |  commname  |                                                commname                                                |  status  |      cs_py_code
 ----------+-------------+------------+--------------------------------------------------------------------------------------------------------+----------+-----------------------
