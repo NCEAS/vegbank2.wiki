@@ -415,10 +415,7 @@ SELECT pc.plantname AS plant_name,
   LEFT JOIN plantconcept pa ON (pa.plantconcept_id = ps.plantparent_id)
   LEFT JOIN reference rf ON pc.reference_id = rf.reference_id
   LEFT JOIN party py ON py.party_id = ps.party_id
-  WHERE 0 < pc.d_obscount
-  ORDER BY pc.d_obscount DESC
-  LIMIT 1
-
+  WHERE pc.accessioncode = 'VB.PC.47659.PSEUDOTSUGAMENZ'
 /*
 plant_name        | Pseudotsuga menziesii (Mirbel) Franco
 plant_description |
