@@ -194,6 +194,47 @@ SELECT LOWER(py.accessioncode) = 'vb.py.512.natureserve' AS is_natureserve,
 */
 ```
 
+Let's navigate up the NVC hierarchy for a given association:
+```sql
+WITH RECURSIVE h AS (
+  SELECT cs.commstatus_id,
+         cs.commconcept_id,
+         cs.commparent_id
+    FROM commstatus cs
+    WHERE commconcept_id = 44457
+  UNION
+  SELECT cs.commstatus_id,
+         cs.commconcept_id,
+         cs.commparent_id
+    FROM commstatus cs
+    JOIN h ON cs.commconcept_id = h.commparent_id
+)
+SELECT 'cc.' || cc.commconcept_id AS cc_code,
+       cs.commlevel,
+       cu.commname,
+       cc.commname,
+       cs.commconceptstatus AS status,
+       py.accessioncode AS cs_py_code
+  FROM h
+  JOIN commconcept cc USING (commconcept_id)
+  JOIN commstatus cs USING (commstatus_id)
+  LEFT JOIN party py USING (party_id)
+  LEFT JOIN commusage cu USING (commstatus_id)
+  WHERE cu.classsystem = 'Code';
+/*
+ cc_code  |  commlevel  |  commname  |                                                commname                                                |  status  |      cs_py_code
+----------+-------------+------------+--------------------------------------------------------------------------------------------------------+----------+-----------------------
+ cc.44457 | Association | CEGL003173 | Sequoia sempervirens - Pseudotsuga menziesii Forest                                                    | accepted | VB.Py.512.NATURESERVE
+ cc.51026 | Alliance    | A3403      | Sequoia sempervirens Forest Alliance                                                                   | accepted | VB.Py.512.NATURESERVE
+ cc.52364 | Group       | G235       | Sequoia sempervirens Forest Group                                                                      | accepted | VB.Py.512.NATURESERVE
+ cc.52780 | Macrogroup  | M024       | Tsuga heterophylla - Picea sitchensis - Sequoia sempervirens Rainforest Macrogroup                     | accepted | VB.Py.512.NATURESERVE
+ cc.53539 | Division    | D192       | Pseudotsuga menziesii - Tsuga heterophylla - Tsuga mertensiana Vancouverian Forest & Woodland Division | accepted | VB.Py.512.NATURESERVE
+ cc.53533 | Formation   | F008       | Cool Temperate Forest & Woodland Formation                                                             | accepted | VB.Py.512.NATURESERVE
+ cc.53515 | Subclass    | S15        | Temperate & Boreal Forest & Woodland Subclass                                                          | accepted | VB.Py.512.NATURESERVE
+ cc.53473 | Class       | C01        | Mesomorphic Tree Vegetation Class                                                                      | accepted | VB.Py.512.NATURESERVE
+*/
+```
+
 ## Non-NVC concepts (apparently)
 
 Of the 38,961 total community concepts, 35,695 are associated with NVC per the party designation above, leaving 3,266 remaining concepts.
