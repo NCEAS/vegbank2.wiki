@@ -339,7 +339,7 @@ Sample query to pull each plant concept with a handful of attributes including t
 ```sql
 WITH pn AS (
   SELECT plantconcept_id,
-         JSONB_OBJECT_AGG(classsystem, plantname) AS names
+         JSONB_OBJECT_AGG(classsystem, plantname) AS usages
     FROM plantusage
     GROUP BY plantconcept_id
 ), ps AS (
@@ -352,21 +352,25 @@ WITH pn AS (
         plantstatus)
   WHERE rn = 1
 )
-SELECT pc.plantname,
-       pc.plantdescription,
-       'pc.' || pc.plantconcept_id as pc_code,
-       'rf.' || pc.reference_id as rf_code,
-       rf.shortname as reference_name,
-       pn.names,
+SELECT pc.plantname AS plant_name,
+       pc.plantdescription AS plant_description,
+       'pc.' || pc.plantconcept_id AS pc_code,
+       'rf.' || pc.reference_id AS rf_code,
+       rf.shortname AS reference_name,
+       pn.usages,
        pc.d_obscount as obs_count,
-       coalesce(py.organizationname, py.surname) as party,
-       'py.' || py.party_id as py_code,
-       ps.plantlevel,
-       ps.plantconceptstatus as status,
-       ps.startdate,
-       ps.stopdate
-  FROM plantconcept pc LEFT JOIN pn USING (plantconcept_id)
+       coalesce(py.organizationname, py.surname) AS party,
+       'py.' || py.party_id AS py_code,
+       ps.plantlevel AS plant_level,
+       'py.' || ps.plantparent_id AS parent_pc_code,
+       pa.plantname AS parent_name,
+       ps.plantconceptstatus AS status,
+       ps.startdate AS start_date,
+       ps.stopdate AS stop_date
+  FROM plantconcept pc
+  LEFT JOIN pn USING (plantconcept_id)
   LEFT JOIN ps USING(plantconcept_id)
+  LEFT JOIN plantconcept pa ON (pa.plantconcept_id = ps.plantparent_id)
   LEFT JOIN reference rf ON pc.reference_id = rf.reference_id
   LEFT JOIN party py ON py.party_id = ps.party_id
   WHERE 0 < pc.d_obscount
@@ -374,19 +378,21 @@ SELECT pc.plantname,
   LIMIT 1
 
 /*
-plantname        | Pseudotsuga menziesii (Mirbel) Franco
-plantdescription |
-pc_code          | pc.47659
-rf_code          | rf.33
-reference_name   | USDA Plants 2002
-names            | {"Code": "PSME", "Scientific": "Pseudotsuga menziesii (Mirbel) Franco", "English Common": "Douglas-fir", "Scientific without authors": "Pseudotsuga menziesii"}
-obs_count        | 7475
-party            | USDA-NRCS-PLANTS
-py_code          | py.511
-plantlevel       | Species
-status           | accepted
-startdate        | 2002-08-20 07:00:00+00
-stopdate         | 2011-08-24 07:00:00+00
+plant_name        | Pseudotsuga menziesii (Mirbel) Franco
+plant_description |
+pc_code           | pc.47659
+rf_code           | rf.33
+reference_name    | USDA Plants 2002
+usages            | {"Code": "PSME", "Scientific": "Pseudotsuga menziesii (Mirbel) Franco", "English Common": "Douglas-fir", "Scientific without authors": "Pseudotsuga menziesii"}
+obs_count         | 7475
+party             | USDA-NRCS-PLANTS
+py_code           | py.511
+plant_level       | Species
+parent_pc_code    | py.5402
+parent_name       | Pseudotsuga Carr.
+status            | accepted
+start_date        | 2002-08-20 07:00:00+00
+stop_date         | 2011-08-24 07:00:00+00
 */
 ```
 
