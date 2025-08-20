@@ -189,7 +189,7 @@ SELECT LOWER(py.accessioncode) = 'vb.py.512.natureserve' AS is_natureserve,
  t              | not accepted | t           |         4 |               4 -- Obsolete not accepted NVC?
  t              | provisional  | f           |      1458 |            1458 -- Current provisional NVC
  t              | provisional  | t           |       344 |             344 -- Obsolete provisional NVC?
- f              | accepted     | f           |      2213 |            2100 -- Current undetermined non-NVC **note duplicates**
+ f              | accepted     | f           |      2213 |            2100 -- Current accepted non-NVC **note duplicates**
  f              | undetermined | f           |      1133 |            1133 -- Current undetermined non-NVC
 */
 ```
