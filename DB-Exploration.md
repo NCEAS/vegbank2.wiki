@@ -194,7 +194,7 @@ SELECT LOWER(py.accessioncode) = 'vb.py.512.natureserve' AS is_natureserve,
 */
 ```
 
-Let's navigate up the NVC hierarchy for a given association:
+Let's navigate up the NVC hierarchy for a given Association (visible [here](http://vegbank.org/vegbank/views/commconcept_detail.jsp?view=std&wparam=44457&entity=commconcept) on the original VegBank website):
 ```sql
 WITH RECURSIVE h AS (
   SELECT cs.commstatus_id,
@@ -377,7 +377,7 @@ SELECT commconcept_id IS NOT NULL AS has_comm_concept,
 
 # Plant Concepts
 
-Sample query to pull each plant concept with a handful of attributes including the reference, the various plant names (in a JSON string), the most recent plant status details, and some status party info?
+Sample query to pull each plant concept with a handful of attributes including the reference, the various plant names (in a JSON string), the most recent plant status details, and some status party info? Sample record below corresponds to [this plant concept](http://vegbank.org/vegbank/views/plantconcept_detail.jsp?view=detail&wparam=47659&entity=plantconcept&params=47659) as depicted on the current VegBank website.
 ```sql
 WITH pn AS (
   SELECT plantconcept_id,
