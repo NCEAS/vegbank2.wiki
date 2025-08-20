@@ -1,4 +1,102 @@
-# Empty tables
+# Rough content check
+
+```sql
+SELECT ns.nspname AS schema,
+       c.relname AS table,
+       c.reltuples::int AS n_rows
+  FROM pg_class AS c
+  LEFT JOIN pg_namespace AS ns ON ns.oid = c.relnamespace
+  WHERE nspname NOT IN ('pg_catalog', 'information_schema')
+    AND relkind = 'r'
+  ORDER BY c.relname;
+/*
+ schema |              table              | n_rows
+--------+---------------------------------+---------
+ public | address                         |     622
+ public | aux_role                        |      21
+ public | classcontributor                |   48584
+ public | commclass                       |  102425
+ public | commconcept                     |   38961
+ public | commcorrelation                 |   34377
+ public | comminterpretation              |  102951
+ public | commlineage                     |      -1
+ public | commname                        |  123701
+ public | commstatus                      |   39041
+ public | commusage                       |  146761
+ public | coverindex                      |     398
+ public | covermethod                     |      31
+ public | dba_confidentialitystatus       |       8
+ public | dba_cookie                      |      19
+ public | dba_cookielabels                |      19
+ public | dba_datacache                   |       9
+ public | dba_datamodelversion            |       1
+ public | dba_dbstatstime                 |    2658
+ public | dba_fielddescription            |    1190
+ public | dba_fieldlist                   |    1731
+ public | dba_onerow                      |       1
+ public | dba_preassignacccode            | 2233737
+ public | dba_tabledescription            |     110
+ public | definedvalue                    |   49566
+ public | disturbanceobs                  |   37531
+ public | embargo                         |    1502
+ public | flyway_schema_history           |      13
+ public | graphic                         |      -1
+ public | keywords                        | 2050885
+ public | keywords_extra                  |  224745
+ public | namedplace                      |   64563
+ public | namedplacecorrelation           |   64722
+ public | note                            |      -1
+ public | notelink                        |      -1
+ public | observation                     |  115624
+ public | observationcontributor          |  165021
+ public | observationsynonym              |    3814
+ public | party                           |    4038
+ public | partymember                     |      -1
+ public | place                           |  234827
+ public | plantconcept                    |  293172
+ public | plantcorrelation                |  131380
+ public | plantlineage                    |      -1
+ public | plantname                       |  450175
+ public | plantstatus                     |  273779
+ public | plantusage                      |  931997
+ public | plot                            |  115277
+ public | project                         |     261
+ public | projectcontributor              |     191
+ public | reference                       |     470
+ public | referencealtident               |      -1
+ public | referencecontributor            |     206
+ public | referencejournal                |     220
+ public | referenceparty                  |     152
+ public | revision                        |   39607
+ public | soilobs                         |   66900
+ public | soiltaxon                       |   34610
+ public | stemcount                       |  600241
+ public | stemlocation                    |    8371
+ public | stratum                         |  347097
+ public | stratummethod                   |      21
+ public | stratumtype                     |     204
+ public | taxonalt                        |     768
+ public | taxonimportance                 | 3604899
+ public | taxoninterpretation             | 2526264
+ public | taxonobservation                | 1884790
+ public | telephone                       |     404
+ public | temp_ks_commconcept_acccodelist |     625
+ public | temptbl_std_commnames           |   24099
+ public | temptbl_std_plantnames          |  293137
+ public | usercertification               |     108
+ public | userdataset                     |     590
+ public | userdatasetitem                 | 1426162
+ public | userdefined                     |      35
+ public | usernotify                      |      -1
+ public | userpermission                  |      -1
+ public | userpreference                  |      -1
+ public | userquery                       |      -1
+ public | userrecordowner                 |      -1
+ public | userregionalexp                 |      -1
+ public | usr                             |    1047
+(82 rows)
+*/
+```
 
 - commlineage
 - plantlineage
@@ -232,6 +330,133 @@ SELECT commconcept_id IS NOT NULL AS has_comm_concept,
 ------------------+--------
  f                |     63
  t                | 102888
+*/
+```
+
+# Plant Concepts
+
+Sample query to pull each plant concept with a handful of attributes including the reference, the various plant names (in a JSON string), the most recent plant status details, and some status party info?
+```sql
+WITH pn AS (
+  SELECT plantconcept_id,
+         JSONB_OBJECT_AGG(classsystem, plantname) AS names
+    FROM plantusage
+    GROUP BY plantconcept_id
+), ps AS (
+  SELECT *
+  FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER(PARTITION BY plantconcept_id ORDER BY startdate DESC) as rn
+    FROM
+        plantstatus)
+  WHERE rn = 1
+)
+SELECT pc.plantname,
+       pc.plantdescription,
+       'pc.' || pc.plantconcept_id as pc_code,
+       'rf.' || pc.reference_id as rf_code,
+       rf.shortname as reference_name,
+       pn.names,
+       pc.d_obscount as obs_count,
+       coalesce(py.organizationname, py.surname) as party,
+       'py.' || py.party_id as py_code,
+       ps.plantlevel,
+       ps.plantconceptstatus as status,
+       ps.startdate,
+       ps.stopdate
+  FROM plantconcept pc LEFT JOIN pn USING (plantconcept_id)
+  LEFT JOIN ps USING(plantconcept_id)
+  LEFT JOIN reference rf ON pc.reference_id = rf.reference_id
+  LEFT JOIN party py ON py.party_id = ps.party_id
+  WHERE 0 < pc.d_obscount
+  ORDER BY pc.d_obscount DESC
+  LIMIT 1
+
+/*
+plantname        | Pseudotsuga menziesii (Mirbel) Franco
+plantdescription |
+pc_code          | pc.47659
+rf_code          | rf.33
+reference_name   | USDA Plants 2002
+names            | {"Code": "PSME", "Scientific": "Pseudotsuga menziesii (Mirbel) Franco", "English Common": "Douglas-fir", "Scientific without authors": "Pseudotsuga menziesii"}
+obs_count        | 7475
+party            | USDA-NRCS-PLANTS
+py_code          | py.511
+plantlevel       | Species
+status           | accepted
+startdate        | 2002-08-20 07:00:00+00
+stopdate         | 2011-08-24 07:00:00+00
+*/
+```
+
+How many plant concept records, plant concept records with at least one observation, and total plot observations by reference?
+```sql
+SELECT COALESCE(rf.shortname, rf.title) AS reference_name,
+       COUNT(*) AS n_concepts,
+       SUM(CAST(0 < pc.d_obscount AS int)) AS n_concepts_with_obs,
+       SUM(pc.d_obscount) AS n_plotobs
+  FROM plantconcept pc
+  JOIN reference rf USING (reference_id)
+  GROUP BY coalesce(rf.shortname, rf.title)
+  ORDER BY COUNT(*) DESC
+/*
+                      reference_name                       | n_concepts | n_concepts_with_obs | n_plotobs
+-----------------------------------------------------------+------------+---------------------+-----------
+ USDA Plants 2002                                          |      91238 |               10117 |    755912
+ USDA Plants 2015                                          |      91099 |                 190 |      2321
+ USDA Plants 2011                                          |      90576 |                 438 |      3589
+ Weakley 2015                                              |      10534 |                5130 |    549300
+ Weakley Jan 1, 2006                                       |       4906 |                4906 |    644556
+ Flora of Virginia 2012                                    |       2223 |                2223 |    158317
+ WV NHP Database                                           |        592 |                 592 |      5694
+ Cronquist, A. 1981.                                       |        357 |                  20 |      5941
+ Virginia Division of Natural Heritage Plots Database 2015 |        299 |                 299 |     12096
+ Nominal concept only                                      |        256 |                 256 |      3851
+ USDA PLANTS 2006                                          |        243 |                 243 |      8867
+ Weakley 2005 PhD                                          |        198 |                 198 |      6259
+ Anderson, L. et al. 1990.                                 |         90 |                   6 |       262
+ Hale, M. 1983.                                            |         84 |                   0 |         0
+ Kartesz 1999 (BONAP)                                      |         77 |                  77 |       938
+ Schuster, R. 1966.                                        |         57 |                   1 |        57
+ Hawksworth, D.L. et al. 1995.                             |         50 |                   1 |        11
+ Gifford, E., and A. Foster. 1989. (1)                     |         39 |                   0 |         0
+ Wikipedia                                                 |         32 |                  32 |       184
+ UNKNOWN                                                   |         28 |                  26 |       152
+ Tryon, R. and A. Tryon. 1982.                             |         25 |                   0 |         0
+ AlgaeBase version 2.1.                                    |         22 |                  10 |        25
+ Weakley 2012-Sep                                          |         17 |                  17 |        87
+ weakley 2008                                              |         17 |                  17 |        65
+ dictionary.reference.com                                  |         10 |                  10 |        77
+ Hawksworth, D.L. 1994.                                    |         10 |                   0 |         0
+ Sharp, A.J., Crum, H., and P.M. Eckel. 1994.              |         10 |                   1 |      1414
+ USDA PLANTS accepted current                              |         10 |                  10 |       204
+ weakley 2006                                              |          9 |                   9 |        18
+ USDA Plants 2020                                          |          7 |                   7 |       702
+                                                           |          7 |                   7 |        29
+ Flora North America (Stone 1997)                          |          5 |                   5 |        26
+ Flora of the Bahama Archipelago (Correll and Correll)     |          5 |                   5 |        31
+ J. Allison Vascular Flora of the Ketona Dolomite Outcrops |          4 |                   4 |         8
+ Weakley 2010                                              |          4 |                   4 |         9
+ Greuter, W. et al. 1993. (Vol. 126: 67)                   |          4 |                   0 |         0
+ Rothwell, G.W. and R.A. Stockey. 1994.                    |          4 |                   0 |         0
+ Raven, P.H., Evert, R.F., and S.E. Eichhorn. 1986.        |          3 |                   1 |      5635
+ Radford et al 1968                                        |          3 |                   3 |        15
+ Greuter, W. et al. 1994.                                  |          3 |                   1 |        10
+ Hale, M. 1966.                                            |          2 |                   0 |         0
+ Gifford, E., and A. Foster. 1989. (2)                     |          1 |                   0 |         0
+ USDA Plants 2010                                          |          1 |                   1 |         1
+ ITIS 2010                                                 |          1 |                   1 |         1
+ ITIS 2015                                                 |          1 |                   1 |        32
+ Weakley Flora                                             |          1 |                   1 |         1
+ dictionary                                                |          1 |                   1 |         7
+ Weakly, Jan. 2007                                         |          1 |                   1 |        32
+ wikipedia                                                 |          1 |                   1 |         3
+ Crum, H. & L. Anderson. 1981.                             |          1 |                   0 |         0
+ Wunderlin and Hansen 2011                                 |          1 |                   1 |         3
+ USDA Plants 1996                                          |          1 |                   1 |         1
+ Greuter, W. et al. 1993. (Vol. 126)                       |          1 |                   0 |         0
+ Crum, H. 1991.                                            |          1 |                   0 |         0
 */
 ```
 
