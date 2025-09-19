@@ -505,6 +505,40 @@ SELECT COALESCE(rf.shortname, rf.title) AS reference_name,
 */
 ```
 
+Check out example of correlated concepts
+```sql
+SELECT rf.shortname AS reference,
+       pc.plantname AS name,
+       pu1.plantname AS code,
+       pr.plantconvergence,
+       pu.plantname AS correlated_code
+  FROM plantcorrelation pr
+  JOIN plantconcept pc USING (plantconcept_id)
+  JOIN reference rf USING (reference_id)
+  JOIN plantusage pu1 ON pu1.plantconcept_id = pc.plantconcept_id
+                     AND pu1.classsystem = 'Code'
+                     AND pu1.plantname = 'ABOV'
+  JOIN plantstatus ps ON ps.plantstatus_id = pr.plantstatus_id
+  JOIN plantusage pu ON pu.plantconcept_id = ps.plantconcept_id
+  WHERE pu.classsystem = 'Code';
+/*
+    reference     |                name                | code | plantconvergence | correlated_code
+------------------+------------------------------------+------+------------------+-----------------
+ USDA Plants 2015 | Abildgaardia ovata                 | ABOV | undetermined     | FIOV
+ USDA Plants 2015 | Abildgaardia ovata                 | ABOV | undetermined     | CYMO10
+ USDA Plants 2015 | Abildgaardia ovata                 | ABOV | undetermined     | ABMO4
+ USDA Plants 2015 | Abildgaardia ovata                 | ABOV | undetermined     | FIMO2
+ USDA Plants 2002 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | FIOV
+ USDA Plants 2002 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | CYMO10
+ USDA Plants 2002 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | FIMO2
+ USDA Plants 2002 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | ABMO4
+ USDA Plants 2011 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | ABMO4
+ USDA Plants 2011 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | CYMO10
+ USDA Plants 2011 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | FIMO2
+ USDA Plants 2011 | Abildgaardia ovata (Burm. f.) Kral | ABOV | undetermined     | FIOV
+*/
+```
+
 # Projects (pj: project)
 
 ```sql
