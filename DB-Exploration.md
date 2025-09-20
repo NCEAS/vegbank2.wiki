@@ -539,6 +539,69 @@ SELECT rf.shortname AS reference,
 */
 ```
 
+Note there are 18 plant concepts with 2 plant status records (and none with more than 2). Of these, 17 do not appear to be informative (9 "Cryptogammic crust" and 8 "Lichen"), and only one appears to reflect a true status change of a species concept from _accepted_ to _not accepted_:
+```sql
+SELECT pc.plantconcept_id,
+       pc.plantname,
+       rf.shortname,
+       ps.plantconceptstatus,
+       ps.startdate,
+       ps.stopdate
+  FROM plantconcept pc
+  JOIN plantstatus ps USING (plantconcept_id)
+  JOIN reference rf ON rf.reference_id = pc.reference_id
+  WHERE plantconcept_id IN (
+    SELECT pc.plantconcept_id
+      FROM plantconcept pc
+      JOIN plantstatus ps USING (plantconcept_id)
+      GROUP BY plantconcept_id
+      HAVING 1 < count(*))
+  ORDER BY plantname,
+           pc.plantconcept_id,
+           ps.startdate;
+/*
+ plantconcept_id |              plantname              |    shortname     | plantconceptstatus |       startdate        |        stopdate
+-----------------+-------------------------------------+------------------+--------------------+------------------------+------------------------
+          204384 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204384 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204393 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204393 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204403 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204403 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204410 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204410 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204416 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204416 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204422 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204422 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204426 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204426 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204430 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204430 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204432 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204432 | Cryptogammic crust                  | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+           92990 | Dichanthium caricosum (L.) A. Camus | USDA Plants 1996 | accepted           | 1996-01-01 00:00:00-08 | 1999-12-31 00:00:00-08
+           92990 | Dichanthium caricosum (L.) A. Camus | USDA Plants 1996 | not accepted       | 1999-12-31 00:00:00-08 |
+          204386 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204386 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204391 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204391 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204398 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204398 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204406 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204406 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204413 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204413 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204420 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204420 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          204428 | Lichen                              | Wikipedia        | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          204428 | Lichen                              | Wikipedia        | undetermined       | 2015-07-28 03:26:06-07 |
+          401165 | Lichen                              |                  | undetermined       | 2015-06-24 10:06:24-07 | 2015-07-28 03:26:06-07
+          401165 | Lichen                              |                  | undetermined       | 2015-07-28 03:26:06-07 |
+*/
+```
+
+
 # Projects (pj: project)
 
 ```sql
