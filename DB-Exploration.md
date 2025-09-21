@@ -106,6 +106,80 @@ SELECT ns.nspname AS schema,
 
 # Community Concepts (cc: commconcept)
 
+## Core community concept query
+
+Note that this returns only the most recent community status record, and in the (unlikely?) event that the concept has multiple usage records with the same class system (e.g., "Code"), only the last record is returned in the `usages` object.
+
+```sql
+WITH cn AS (
+  SELECT commconcept_id,
+         JSONB_OBJECT_AGG(classsystem, commname) AS usages
+    FROM commusage
+    GROUP BY commconcept_id
+), cs AS (
+  SELECT *
+  FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER(PARTITION BY commconcept_id
+                          ORDER BY startdate DESC) as rn
+    FROM
+        commstatus)
+  WHERE rn = 1
+)
+SELECT 'cc.' || cc.commconcept_id AS cc_code,
+       cc.commname AS comm_name,
+       cn.usages ->> 'Code' AS comm_code,
+       cc.commdescription AS comm_description,
+       'rf.' || cc.reference_id AS concept_rf_code,
+       rf_cc.shortname AS concept_rf_name,
+       'rf.' || cs.reference_id AS status_rf_code,
+       rf_cs.shortname AS status_rf_name,
+       cn.usages,
+       cc.d_obscount as obs_count,
+       cs.commlevel AS comm_level,
+       'cc.' || cs.commparent_id AS parent_cc_code,
+       pa.commname AS parent_name,
+       cs.commconceptstatus AS status,
+       cs.startdate AS start_date,
+       cs.stopdate AS stop_date,
+       (cs.stopdate IS NULL OR now() < cs.stopdate) AND
+         LOWER(cs.commconceptstatus) = 'accepted' AS current_accepted,
+       'py.' || py.party_id AS py_code,
+       coalesce(py.surname, py.organizationname) AS party,
+       cs.commpartycomments AS comm_party_comments
+  FROM commconcept cc
+  LEFT JOIN cn USING (commconcept_id)
+  LEFT JOIN cs USING(commconcept_id)
+  LEFT JOIN commconcept pa ON (pa.commconcept_id = cs.commparent_id)
+  LEFT JOIN reference rf_cc ON cc.reference_id = rf_cc.reference_id
+  LEFT JOIN reference rf_cs ON cs.reference_id = rf_cs.reference_id
+  LEFT JOIN party py ON py.party_id = cs.party_id
+  WHERE cc.commconcept_id = 44457;
+/*
+cc_code             | cc.44457
+comm_name           | Sequoia sempervirens - Pseudotsuga menziesii Forest
+comm_code           | CEGL003173
+comm_description    | This forest association is currently only known from ... <truncated>
+concept_rf_code     | rf.36553
+concept_rf_name     | NatureServe Biotics 2019
+status_rf_code      | rf.36553
+status_rf_name      | NatureServe Biotics 2019
+usages              | {"UID": "ELEMENT_GLOBAL.2.687928", "Code": "CEGL003173", "Scientific": "Sequoia sempervirens - Pseudotsuga menziesii Forest", "Translated": "Redwood - Douglas-fir Forest"}
+obs_count           | 0
+comm_level          | Association
+parent_cc_code      | cc.51026
+parent_name         | Sequoia sempervirens Forest Alliance
+status              | accepted
+start_date          | 2010-05-04 17:00:00-07
+stop_date           |
+current_accepted    | t
+py_code             | py.512
+party               | NatureServe
+comm_party_comments |
+*/
+```
+
 ## NVC community concepts
 
 In the original VegBank system, it appears NVC "Standard" concepts are those associated with a currently accepted comm status record that links to party `VB.Py.512.NATURESERVE`. For example, see:
