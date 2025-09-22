@@ -460,7 +460,7 @@ SELECT commconcept_id IS NOT NULL AS has_comm_concept,
 
 # Plant Concepts
 
-Sample query to pull each plant concept with a handful of attributes including the reference, the various plant names (in a JSON string), the most recent plant status details, and some status party info? Sample record below corresponds to [this plant concept](http://vegbank.org/vegbank/views/plantconcept_detail.jsp?view=detail&wparam=47659&entity=plantconcept&params=47659) as depicted on the current VegBank website.
+Sample query to pull each plant concept with a handful of attributes including the reference, the various plant names (in a JSON string), the most recent plant status details, some status party info, and its parent and children (if any). Sample record below corresponds to [this plant concept](http://vegbank.org/vegbank/views/plantconcept_detail.jsp?view=detail&wparam=117236&entity=plantconcept&params=117236) as depicted on the current VegBank website.
 ```sql
 WITH pn AS (
   SELECT plantconcept_id,
@@ -492,6 +492,8 @@ SELECT 'pc.' || pc.plantconcept_id AS pc_code,
        ps.plantconceptstatus AS status,
        ps.startdate AS start_date,
        ps.stopdate AS stop_date,
+       (ps.stopdate IS NULL OR now() < ps.stopdate) AND
+         LOWER(ps.plantconceptstatus) = 'accepted' AS current_accepted,
        'py.' || py.party_id AS py_code,
        coalesce(py.surname, py.organizationname) AS party,
        ps.plantpartycomments AS plant_party_comments,
@@ -512,28 +514,29 @@ SELECT 'pc.' || pc.plantconcept_id AS pc_code,
       JOIN plantconcept ch_concept USING (plantconcept_id)
       GROUP BY plantparent_id
     ) children ON children.parent_id = pc.plantconcept_id
-  WHERE pc.plantconcept_id = 47659;
+  WHERE pc.plantconcept_id = 117236;
 /*
-pc_code              | pc.47659
-plant_name           | Pseudotsuga menziesii (Mirbel) Franco
-plant_code           | PSME
+pc_code              | pc.117236
+plant_name           | Artemisia arctica Less.
+plant_code           | ARAR9
 plant_description    |
-concept_rf_code      | rf.33
-concept_rf_name      | USDA Plants 2002
-status_rf_code       | rf.33
-status_rf_name       | USDA Plants 2002
-usages               | {"Code": "PSME", "Scientific": "Pseudotsuga menziesii (Mirbel) Franco", "English Common": "Douglas-fir", "Scientific without authors": "Pseudotsuga menziesii"}
-obs_count            | 7475
+concept_rf_code      | rf.37
+concept_rf_name      | USDA Plants 2011
+status_rf_code       | rf.37
+status_rf_name       | USDA Plants 2011
+usages               | {"Code": "ARAR9", "Scientific": "Artemisia arctica Less.", "English Common": "boreal sagebrush", "Scientific without authors": "Artemisia arctica"}
+obs_count            | 11
 plant_level          | Species
 status               | accepted
-start_date           | 2002-08-20 00:00:00-07
-stop_date            | 2011-08-24 00:00:00-07
+start_date           | 2011-08-25 00:00:00-07
+stop_date            |
+current_accepted     | t
 py_code              | py.511
 party                | USDA-NRCS-PLANTS
 plant_party_comments |
-parent_pc_code       | pc.5402
-parent_name          | Pseudotsuga Carr.
-children             | {"pc.86938": "Pseudotsuga menziesii (Mirbel) Franco var. glauca (Beissn.) Franco", "pc.86939": "Pseudotsuga menziesii (Mirbel) Franco var. menziesii"}
+parent_pc_code       | pc.117216
+parent_name          | Artemisia L.
+children             | {"pc.117237": "Artemisia arctica Less. ssp. arctica", "pc.117242": "Artemisia arctica Less. ssp. beringensis (Hultén) Hultén", "pc.117244": "Artemisia arctica Less. ssp. comata (Rydb.) Hultén"}
 */
 ```
 
