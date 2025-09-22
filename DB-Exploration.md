@@ -135,11 +135,9 @@ SELECT 'cc.' || cc.commconcept_id AS cc_code,
        rf_cc.shortname AS concept_rf_name,
        'rf.' || cs.reference_id AS status_rf_code,
        rf_cs.shortname AS status_rf_name,
-       cn.usages,
+       COALESCE(cn.usages, '{}'::jsonb) AS usages,
        cc.d_obscount as obs_count,
        cs.commlevel AS comm_level,
-       'cc.' || cs.commparent_id AS parent_cc_code,
-       pa.commname AS parent_name,
        cs.commconceptstatus AS status,
        cs.startdate AS start_date,
        cs.stopdate AS stop_date,
@@ -147,7 +145,10 @@ SELECT 'cc.' || cc.commconcept_id AS cc_code,
          LOWER(cs.commconceptstatus) = 'accepted' AS current_accepted,
        'py.' || py.party_id AS py_code,
        coalesce(py.surname, py.organizationname) AS party,
-       cs.commpartycomments AS comm_party_comments
+       cs.commpartycomments AS comm_party_comments,
+       'cc.' || cs.commparent_id AS parent_cc_code,
+       pa.commname AS parent_name,
+       COALESCE(children, '{}'::jsonb) AS children
   FROM commconcept cc
   LEFT JOIN cn USING (commconcept_id)
   LEFT JOIN cs USING(commconcept_id)
@@ -155,28 +156,36 @@ SELECT 'cc.' || cc.commconcept_id AS cc_code,
   LEFT JOIN reference rf_cc ON cc.reference_id = rf_cc.reference_id
   LEFT JOIN reference rf_cs ON cs.reference_id = rf_cs.reference_id
   LEFT JOIN party py ON py.party_id = cs.party_id
-  WHERE cc.commconcept_id = 44457;
+  LEFT JOIN (
+    SELECT commparent_id AS parent_id,
+           JSONB_OBJECT_AGG('cc.' || commconcept_id, commname) AS children
+      FROM commstatus ch_status
+      JOIN commconcept ch_concept USING (commconcept_id)
+      GROUP BY commparent_id
+    ) children ON children.parent_id = cc.commconcept_id
+  WHERE cc.commconcept_id = 51388;
 /*
-cc_code             | cc.44457
-comm_name           | Sequoia sempervirens - Pseudotsuga menziesii Forest
-comm_code           | CEGL003173
-comm_description    | This forest association is currently only known from ... <truncated>
+cc_code             | cc.51388
+comm_name           | Arctostaphylos glauca Chaparral Alliance
+comm_code           | A3866
+comm_description    | This shrubland alliance is dominated by ... <truncated>
 concept_rf_code     | rf.36553
 concept_rf_name     | NatureServe Biotics 2019
 status_rf_code      | rf.36553
 status_rf_name      | NatureServe Biotics 2019
-usages              | {"UID": "ELEMENT_GLOBAL.2.687928", "Code": "CEGL003173", "Scientific": "Sequoia sempervirens - Pseudotsuga menziesii Forest", "Translated": "Redwood - Douglas-fir Forest"}
-obs_count           | 0
-comm_level          | Association
-parent_cc_code      | cc.51026
-parent_name         | Sequoia sempervirens Forest Alliance
+usages              | {"UID": "ELEMENT_GLOBAL.2.899917", "Code": "A3866", "Common": "Bigberry Manzanita Chaparral", "Scientific": "Arctostaphylos glauca Chaparral Alliance", "Translated": "Bigberry Manzanita Chaparral Alliance"}
+obs_count           | 3
+comm_level          | Alliance
 status              | accepted
-start_date          | 2010-05-04 17:00:00-07
+start_date          | 2014-12-17 16:00:00-08
 stop_date           |
 current_accepted    | t
 py_code             | py.512
 party               | NatureServe
 comm_party_comments |
+parent_cc_code      | cc.52373
+parent_name         | Adenostoma fasciculatum - Ceanothus cuneatus - Arctostaphylos viscida Xeric Chaparral Group
+children            | {"cc.44275": "Arctostaphylos glauca Shrubland", "cc.44774": "Adenostoma fasciculatum - Arctostaphylos glauca Shrubland"}
 */
 ```
 
@@ -470,22 +479,24 @@ WITH pn AS (
 )
 SELECT 'pc.' || pc.plantconcept_id AS pc_code,
        pc.plantname AS plant_name,
+       pn.usages ->> 'Code' AS plant_code,
        pc.plantdescription AS plant_description,
        'rf.' || pc.reference_id AS concept_rf_code,
        rf_pc.shortname AS concept_rf_name,
        'rf.' || ps.reference_id AS status_rf_code,
        rf_ps.shortname AS status_rf_name,
-       pn.usages,
+       COALESCE(pn.usages, '{}'::jsonb) AS usages,
        pc.d_obscount as obs_count,
        ps.plantlevel AS plant_level,
-       'pc.' || ps.plantparent_id AS parent_pc_code,
-       pa.plantname AS parent_name,
        ps.plantconceptstatus AS status,
        ps.startdate AS start_date,
        ps.stopdate AS stop_date,
        'py.' || py.party_id AS py_code,
        coalesce(py.surname, py.organizationname) AS party,
-       ps.plantpartycomments AS plant_party_comments
+       ps.plantpartycomments AS plant_party_comments,
+       'pc.' || ps.plantparent_id AS parent_pc_code,
+       pa.plantname AS parent_name,
+       COALESCE(children, '{}'::jsonb) AS children
   FROM plantconcept pc
   LEFT JOIN pn USING (plantconcept_id)
   LEFT JOIN ps USING(plantconcept_id)
@@ -493,10 +504,18 @@ SELECT 'pc.' || pc.plantconcept_id AS pc_code,
   LEFT JOIN reference rf_pc ON pc.reference_id = rf_pc.reference_id
   LEFT JOIN reference rf_ps ON ps.reference_id = rf_ps.reference_id
   LEFT JOIN party py ON py.party_id = ps.party_id
-  WHERE pc.accessioncode = 'VB.PC.47659.PSEUDOTSUGAMENZ'
+  LEFT JOIN (
+    SELECT plantparent_id AS parent_id,
+           JSONB_OBJECT_AGG('pc.' || plantconcept_id, plantname) AS children
+      FROM plantstatus ch_status
+      JOIN plantconcept ch_concept USING (plantconcept_id)
+      GROUP BY plantparent_id
+    ) children ON children.parent_id = pc.plantconcept_id
+  WHERE pc.plantconcept_id = 47659;
 /*
 pc_code              | pc.47659
 plant_name           | Pseudotsuga menziesii (Mirbel) Franco
+plant_code           | PSME
 plant_description    |
 concept_rf_code      | rf.33
 concept_rf_name      | USDA Plants 2002
@@ -505,13 +524,15 @@ status_rf_name       | USDA Plants 2002
 usages               | {"Code": "PSME", "Scientific": "Pseudotsuga menziesii (Mirbel) Franco", "English Common": "Douglas-fir", "Scientific without authors": "Pseudotsuga menziesii"}
 obs_count            | 7475
 plant_level          | Species
-parent_pc_code       | pc.5402
-parent_name          | Pseudotsuga Carr.
 status               | accepted
 start_date           | 2002-08-20 00:00:00-07
 stop_date            | 2011-08-24 00:00:00-07
 py_code              | py.511
 party                | USDA-NRCS-PLANTS
+plant_party_comments |
+parent_pc_code       | pc.5402
+parent_name          | Pseudotsuga Carr.
+children             | {"pc.86938": "Pseudotsuga menziesii (Mirbel) Franco var. glauca (Beissn.) Franco", "pc.86939": "Pseudotsuga menziesii (Mirbel) Franco var. menziesii"}
 */
 ```
 
