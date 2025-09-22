@@ -113,7 +113,7 @@ Note that this returns only the most recent community status record, and in the 
 ```sql
 WITH cn AS (
   SELECT commconcept_id,
-         JSONB_OBJECT_AGG(classsystem, commname) AS usages
+         JSONB_OBJECT_AGG(classsystem, RTRIM(commname)) AS usages
     FROM commusage
     GROUP BY commconcept_id
 ), cs AS (
@@ -144,7 +144,7 @@ SELECT 'cc.' || cc.commconcept_id AS cc_code,
        (cs.stopdate IS NULL OR now() < cs.stopdate) AND
          LOWER(cs.commconceptstatus) = 'accepted' AS current_accepted,
        'py.' || py.party_id AS py_code,
-       coalesce(py.surname, py.organizationname) AS party,
+       COALESCE(py.surname, py.organizationname) AS party,
        cs.commpartycomments AS comm_party_comments,
        'cc.' || cs.commparent_id AS parent_cc_code,
        pa.commname AS parent_name,
@@ -464,7 +464,7 @@ Sample query to pull each plant concept with a handful of attributes including t
 ```sql
 WITH pn AS (
   SELECT plantconcept_id,
-         JSONB_OBJECT_AGG(classsystem, plantname) AS usages
+         JSONB_OBJECT_AGG(classsystem, RTRIM(plantname)) AS usages
     FROM plantusage
     GROUP BY plantconcept_id
 ), ps AS (
@@ -472,7 +472,8 @@ WITH pn AS (
   FROM (
     SELECT
         *,
-        ROW_NUMBER() OVER(PARTITION BY plantconcept_id ORDER BY startdate DESC) as rn
+        ROW_NUMBER() OVER(PARTITION BY plantconcept_id
+                          ORDER BY startdate DESC) as rn
     FROM
         plantstatus)
   WHERE rn = 1
