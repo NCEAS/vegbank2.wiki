@@ -357,6 +357,49 @@ SELECT py.givenname,
 -- results not shown here
 ```
 
+## Community correlations
+
+```sql
+SELECT cr.commcorrelation_id,
+       cc1.commconcept_id,
+       cc1.commname,
+       cr.commconvergence,
+       cc2.commconcept_id,
+       cc2.commname,
+       cr.correlationstart,
+       cr.correlationstop
+  FROM commcorrelation cr
+  JOIN commconcept cc1 USING (commconcept_id)
+  JOIN commstatus cs USING (commstatus_id)
+  JOIN commconcept cc2 ON cc2.commconcept_id = cs.commconcept_id
+  ORDER BY cc1.commconcept_id
+  LIMIT 20;
+/*
+ commcorrelation_id | commconcept_id | commname | commconvergence | commconcept_id |                                              commname                                              |    correlationstart    | correlationstop
+--------------------+----------------+----------+-----------------+----------------+----------------------------------------------------------------------------------------------------+------------------------+-----------------
+              34253 |            774 | A.1003   | similar         |          50463 | Salix commutata Wet Shrubland Alliance                                                             | 2019-04-30 17:00:00-07 |
+              34264 |            783 | A.1011   | similar         |          50464 | Cephalanthus occidentalis Shrub Swamp Alliance                                                     | 2019-04-30 17:00:00-07 |
+              25562 |            788 | A.1016   | similar         |          50465 | Cornus amomum - Salix candida - Aronia melanocarpa Tall Shrub Fen Alliance                         | 2019-04-30 17:00:00-07 |
+              34263 |            790 | A.1018   | similar         |          50466 | Vaccinium corymbosum Peat Shrubland Alliance                                                       | 2019-04-30 17:00:00-07 |
+              34262 |            795 | A.1023   | similar         |          50467 | Iva frutescens Tidal Shrub Salt Marsh Alliance                                                     | 2019-04-30 17:00:00-07 |
+              25561 |            798 | A.1026   | similar         |          50468 | Borrichia frutescens Tidal Shrub Salt Marsh Alliance                                               | 2019-04-30 17:00:00-07 |
+              34261 |            799 | A.1029   | similar         |          50469 | Vachellia farnesiana - Opuntia dillenii - Lycium carolinianum var. quadrifidum Dune Scrub Alliance | 2019-04-30 17:00:00-07 |
+              34260 |            802 | A.1032   | similar         |          50470 | Glossopetalon spinescens Shrubland Alliance                                                        | 2019-04-30 17:00:00-07 |
+              25560 |            803 | A.1033   | similar         |          50471 | Celtis laevigata - Rhus trilobata Wet Shrubland Alliance                                           | 2019-04-30 17:00:00-07 |
+              34259 |            812 | A.1041   | similar         |          50472 | Sarcobatus vermiculatus Shrubland Alliance                                                         | 2019-04-30 17:00:00-07 |
+              25559 |            815 | A.1044   | similar         |          50473 | Chilopsis linearis - Psorothamnus spinosus Desert Wash Scrub Alliance                              | 2019-04-30 17:00:00-07 |
+              33504 |            817 | A.1046   | similar         |          50474 | Sarcobatus vermiculatus Intermountain Wet Shrubland Alliance                                       | 2019-04-30 17:00:00-07 |
+              34257 |            819 | A.1049   | similar         |          50475 | Juniperus virginiana - Rhus aromatica Alkaline Bedrock Shrubland Alliance                          | 2019-04-30 17:00:00-07 |
+              34256 |            824 | A.1054   | similar         |          50476 | Zenobia pulverulenta - Lyonia lucida Shrub Pocosin Alliance                                        | 2019-04-30 17:00:00-07 |
+              34255 |            831 | A.1061   | similar         |          50477 | Chrysoma pauciflosculosa - Schizachyrium maritimum Dune Scrub Alliance                             | 2019-04-30 17:00:00-07 |
+              25558 |            832 | A.1062   | similar         |          50478 | Hudsonia tomentosa Dune Dwarf-shrubland Alliance                                                   | 2019-04-30 17:00:00-07 |
+              25557 |            847 | A.1078   | similar         |          50479 | Empetrum nigrum Alpine Dwarf-shrubland Alliance                                                    | 2019-04-30 17:00:00-07 |
+              34271 |            857 | A.1087   | similar         |          50480 | Hudsonia tomentosa / Paronychia argyrocoma Riverscour Alliance                                     | 2019-04-30 17:00:00-07 |
+              25536 |            869 | A.1098   | similar         |          50481 | Artemisia rothrockii Shrubland Alliance                                                            | 2019-04-30 17:00:00-07 |
+              34238 |            878 | A.1105   | similar         |          50482 | Artemisia nova Shrubland Alliance                                                                  | 2019-04-30 17:00:00-07 |
+*/
+```
+
 ## Misc
 
 Note there are 56 comm concepts (all of which are non-NVC concepts) with more than one comm status record; in all cases the comm concept status is 'accepted' with no stopdate, so these appear to be unintentional duplicates.
