@@ -1,0 +1,40 @@
+#### Concept status
+_This applies to both plants and communities__
+
+- Presumably at the time of (new) concept upload, we only need to support one status record per (new) concept
+- Do we need to provide a way to create a new status record? Who and when? What happens to the old one?
+- In the case of multiple status records, do we ever need to _return_ more than one? Is just the most recent one sufficient?
+- What if it's a "historical" query, i.e. could there be a desire to known what the status was sometime in the past, like at the time of observation record creation?
+
+#### Community correlations
+
+The `commCorrelation` table (currently 34,377 records) documents a particular relationship between two community concepts. Questions:
+
+- Why does `commCorrelation` link `commConcept`<-->`commStatus`, rather than `commConcept`<-->`commConcept`?
+  - Note: In all current cases, the referenced `commStatus` points to a different `commConcept` than the one referenced directly by the `commCorrelation` record (which makes sense, but isn't enforced by the DB). Moreover, there are no cases where 
+- Does it matter which one is linked via `commConcept` and which as `commStatus`?
+- What do we want to store here?
+- Do we need to support adding new correlations independently of adding new concepts, or is sufficient to expose this only at the time of adding new concepts (which can, via the loader tables, be correlated either to existing concepts in VegBank or to other new concepts being loaded).
+
+#### How much can we simplify what we `party` information we load and store?
+
+* Ditch `partyMember` table. It has zero records.
+* Do we need all of the columns of `party` (which currently has 4,038 records)?
+  - `organizationname`, `surname`, `givenname`, and maybe `middlename` all seem reasonable
+  - `email` is populated for 324 parties
+  - `currentname_id` is _always_ null
+  - `salutation` is null in all but 1 case
+  - `contactinstructions` is null in all by 4 cases, 3 of which are organization URLs and 1 is uninformative
+  - `partytype` is "person" in 102 cases, and null otherwise
+  - What do we want to do with `partyPublic`?
+  - Add [ORCID](https://orcid.org/) field?
+  - Add [ROR](https://ror.org/) field?
+* What `address` information do we want to capture, if any?
+  - Current schema has separate `address` table with 622 entries
+  - No parties have more than one address, which means current data could be a captured in the `party` table
+  - 268 parties have no email in the `party` table, but do have email in the `address` table. (Plus 13 records with email in both tables; in all cases, the two email addresses are identical)
+  - `phonetype` is usually "work"/"Work", less often "Not specified" and "Cell" in 2 cases
+* What `telephone` information do we want to capture, if any?
+  - Current schema has separate `telephone` table with 404 entries
+  - No parties have more than one telephone, which means current data could be a field in the `party` table
+  - `phonetype` is usually "work"/"Work", less often "Not specified" and "Cell" in 2 cases
