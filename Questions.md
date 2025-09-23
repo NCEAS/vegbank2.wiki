@@ -1,5 +1,5 @@
 #### Concept status
-_This applies to both plants and communities__
+_This applies to both plants and communities_
 
 - Presumably at the time of (new) concept upload, we only need to support one status record per (new) concept
 - Do we need to provide a way to create a new status record? Who and when? What happens to the old one?
@@ -38,3 +38,29 @@ The `commCorrelation` table (currently 34,377 records) documents a particular re
   - Current schema has separate `telephone` table with 404 entries
   - No parties have more than one telephone, which means current data could be a field in the `party` table
   - `phonetype` is usually "work"/"Work", less often "Not specified" and "Cell" in 2 cases
+
+#### Denorm / calculated fields
+
+The original VegBank application maintains a number of denormalized and calculated fields for performance reasons, beyond what is documented in the [ERD](http://vegbank.org/vegdocs/design/erd/vegbank_erd.pdf). We need to either live without them, or introduce logic somewhere for keeping them updated. 
+
+- Observation counts (calculated fields)
+  - `commConcept.d_obscount`
+  - `plantConcept.d_obscount`
+  - `namedPlace.d_obscount`
+  - `party.d_obscount`
+  - `project.d_obscount`
+- Embargo info
+  - `plot.emb_plot`
+  - `observation.emb_observation`
+  - `disturbanceobs.emb_disturbanceobs`
+  - `soilobs.emb_soilobs`
+  - `commclass.emb_commclass`
+  - `classcontributor.emb_classcontributor`
+  - `comminterpretation.emb_comminterpretation`
+  - `taxonobservation.emb_taxonobservation`
+  - `taxonimportance.emb_taxonimportance`
+  - `stemcount.emb_stemcount`
+  - `stemlocation.emb_stemlocation`
+  - `taxoninterpretation.emb_taxoninterpretation`
+  - `taxonalt.emb_taxonalt`
+- _(more TBD -- see [here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties))_
