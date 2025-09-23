@@ -1,3 +1,9 @@
+#### Concept names
+_This applies to both plants and communities_
+
+- What is special about the name attached directly to the concept record?
+- Given that most concepts have multiple usages, and each usage has a name, what is the expected relationship between the (directly linked) concept name and the usage names?
+
 #### Concept status
 _This applies to both plants and communities_
 
