@@ -52,7 +52,7 @@ Draft JSON response after (successful) bulk upload:
 }
 ```
 
-# Implementation: How to correlated upload records with DB-generated PKs
+# Implementation: How to correlate upload records with DB-generated PKs
 
 #### Problem
 
