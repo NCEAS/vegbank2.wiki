@@ -52,6 +52,25 @@ Draft JSON response after (successful) bulk upload:
 }
 ```
 
+# Implementation: How to correlated upload records with DB-generated PKs
+
+#### Problem
+
+When inserting user-uploaded data into VegBank tables, how do we correlate inserted records (and their DB-generated `xxxx_id` PK values) back to user-supplied keys (i.e., `user_xx_code`), so that we can subsequently insert related data records into other tables with the correct FKs?
+
+#### Solutions & approaches
+Most examples on the interwebs focus on the one-at-a-time pattern, in which case there's no problem because when you only insert one parent record with `RETURNING xxxx_id`, you know that this new PK goes with the (singular) record you just inserted, and therefore with its associated `user_xx_code`. So, push comes to shove, we could do that approach.
+
+In the (preferable) bulk case where we insert multiple records at a time, `RETURNING` the PKs alone doesn't help us because we can't guarantee that the order of records supplied to the `INSERT` statement matches their actual insert order and the corresponding order of returned PKs. I've come across cases where people suggest explicitly ordering in the `INSERT`, but even there I haven't found guarantees in PG documentation.
+
+One solution -- which we've been using in early implementations -- is to identify some other field or combination of fields in the uploaded data that can be used as a natural key, uniquely identifying each record upon insert, and `RETURNING` the relevant column(s) along with the PKs so that we can join back on the source data and match up the PKs with the `user_xx_codes`. As long as we validate uniqueness of these natural keys within the loader data before loading (which we do), this works, although it doesn't feel ideal to do this Pandas join back in Python after returning the inserted records.
+
+The problem with this last solution is that we don't always have a natural key. For example, multiple uploaded stratum records can be identical in terms of what actually goes in the `stratum` table. This happens when data providers use the "module" pattern whereby each stratum entry represents a subplot; these distinct strata records have different identities because they're each associated with a different set of taxon observations, but their stratum attributes are identical, so upon `INSERT` the only thing that distinguishes them in the `stratum` table itself is the generated PK. Hence the approach of joining back to the uploaded data using natural keys doesn't work.
+
+So, what to do?
+1. Use the one-at-a-time pattern. Simple, but worrisome from a performance perspective.
+2. Use the bulk approach outlined above, _after_ modifying the VegBank schema to add a column to hold user keys (i.e., `user_xx_code`) -- these must uniquely identify each entity within the upload bundle, but not necessarily be unique across the DB table itself, which matches the upload requirements we already impose. A downside is that it's arguably inelegant to expand the schema to serve this mechanical end. On the other hand, this is basically what the `authorPlotCode` and `authorUserCodes` are doing now on the plot and observation tables respectively, and we could just repurpose those (or even `accessionCode` fields, which we no longer need in tables thanks to the new identifiers table ... though stratum doesn't have accessionCode so we'd still need a new column there). Adding fields for this purpose in every relevant table wouldn't be the end of the world, and as a side benefit, we'd have an identifier in the DB for upload troubleshooting purposes. We'll probably end up adding other new administrative fields to DB tables anyway, to record who uploaded each record and when.
+3. Upgrade to PG17+ and take advantage of `MERGE ... WITH RETURNING`! A `MERGE` statement allows records to be flexibly inserted, updated, or deleted based on various conditions (i.e., upsert behavior). We only care about `INSERTS`, so we wouldn't otherwise use this, but importantly Postgres added a `WITH RETURNING` clause in v17, and critically it is capable of returning values not only from the target table but _also from the source data_. So we can include `user_xx_code` in the temp table that we load from, and without actually inserting into the target table, we can still return it along with the generated PK and any other identifying columns of interest. One caveat is that although `MERGE` is part of the SQL standard, the added `WITH RETURNING` clause is a postgres-specific extension, which adds a tiny bit of future risk. Also haven't thoroughly performance-tested, but no indications of concern there so far based on limited testing.
 
 # Original design proposals
 
