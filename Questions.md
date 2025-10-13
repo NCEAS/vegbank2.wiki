@@ -88,8 +88,8 @@ The original VegBank application maintains a number of denormalized and calculat
   - `plantConcept.d_obscount`: set to `count(distinct observation_id)` from [view_notemb_commclass](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L47) via comminterpretation
   - `namedPlace.d_obscount`: set to count(1) from place
   - `party.d_obscount`: set to countallcontrib from [view_browseparty_all_count](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L163)
-  - `project.d_obscount`: set to count(1) from view_notemb_observation
-  - `project.d_lastPlotAddedDate` set to `max(dateentered)` from view_notemb_observation
+  - `project.d_obscount`: set to count(1) from [view_notemb_observation](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L50)
+  - `project.d_lastPlotAddedDate` set to `max(dateentered)` from [view_notemb_observation](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L50)
   - `taxonimportance.coverCode`: set via [multi-step logic](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1713)!
 - Taxon observation plant interpretations
   - `taxonobservation.int_origplantconcept_id` set to `min(plantconcept_ID)` from taxoninterpretation
@@ -110,11 +110,11 @@ The original VegBank application maintains a number of denormalized and calculat
   - `observation.interp_bestfit_ci_ID` set to comminterpretation_ID from [view_comminterp_more] LIMIT 1 ordered by classfitnum (asc), classconfidencenum (desc)
   - If interp_bestfit_ci_ID == interp_orig_ci_ID, set `curr` to what was just set for `orig` everywhere (cc_ID, sciname, code, party_ID, partyname), else if interp_bestfit_ci_ID == interp_current_ci_ID use what was just set for `curr` everywhere, else repeat the 5 updates above using interp_current_ci_ID
 - Observation top taxa
-  - `observation.topTaxon2Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 1
-  - `observation.topTaxon3Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 2
-  - `observation.topTaxon4Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 3
-  - `observation.topTaxon5Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 4
-  - `observation.topTaxon1Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 0
+  - `observation.topTaxon2Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from [view_taxonobs_withmaxcover](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L328) ordered by maxcover limit 1 offset 1
+  - `observation.topTaxon3Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from [view_taxonobs_withmaxcover](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L328) ordered by maxcover limit 1 offset 2
+  - `observation.topTaxon4Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from [view_taxonobs_withmaxcover](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L328) ordered by maxcover limit 1 offset 3
+  - `observation.topTaxon5Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from [view_taxonobs_withmaxcover](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L328) ordered by maxcover limit 1 offset 4
+  - `observation.topTaxon1Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from [view_taxonobs_withmaxcover](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L328) ordered by maxcover limit 1 offset 0
   - `observation.latitude` potentially round `reallatitude` depending on confidentialitystatus (see [here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1888))
   - `observation.longitude` potentially round `reallongitude` depending on confidentialitystatus (see [here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1888))
 - _(more TBD? -- see [starting here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1904))_
