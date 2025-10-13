@@ -83,12 +83,38 @@ The original VegBank application maintains a number of denormalized and calculat
   - `stratum.stratumname`: set to stratumname from stratumtype
   - `taxonimportance.stratumheight`: set to stratumheight from stratum
   - `taxonimportance.stratumbase`: set to stratumbase from stratum
-- Observation counts (calculated fields)
-  - `commConcept.d_obscount`: set to count(distinct observation_id) from view_notemb_taxonobservation via taxoninterpretation
-  - `plantConcept.d_obscount`: set to count(distinct observation_id) from view_notemb_commclass via comminterpretation
+- Observation counts and one date
+  - `commConcept.d_obscount`: set to `count(distinct observation_id)` from [view_notemb_taxonobservation](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L60) via taxoninterpretation
+  - `plantConcept.d_obscount`: set to `count(distinct observation_id)` from [view_notemb_commclass](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L47) via comminterpretation
   - `namedPlace.d_obscount`: set to count(1) from place
-  - `party.d_obscount`: set to countallcontrib from view_browseparty_all_count
+  - `party.d_obscount`: set to countallcontrib from [view_browseparty_all_count](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_vegbank_views.sql#L163)
   - `project.d_obscount`: set to count(1) from view_notemb_observation
-  - `project.d_lastPlotAddedDate` set to max(dateentered) from view_notemb_observation
+  - `project.d_lastPlotAddedDate` set to `max(dateentered)` from view_notemb_observation
   - `taxonimportance.coverCode`: set via [multi-step logic](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1713)!
-- _(more TBD -- see [starting here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1728))_
+- Taxon observation plant interpretations
+  - `taxonobservation.int_origplantconcept_id` set to `min(plantconcept_ID)` from taxoninterpretation
+  - `taxonobservation.int_origPlantSciFull` set to sciname from [temptbl_std_plantnames](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_temp_tbls.sql#L20) based on int_origplantconcept_id (classsystem 'Scientific', party_id 511, usage stop is NULL)
+  - `taxonobservation.int_currPlantSciNameNoAuth` set to scinamenoauth from [temptbl_std_plantnames](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_temp_tbls.sql#L20) based on int_origplantconcept_id (classsystem 'Scientific without authors', party_id 511, usage stop is NULL)
+  - `taxonobservation.int_currPlantCode` set to code from [temptbl_std_plantnames](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_temp_tbls.sql#L20) based on int_origplantconcept_id (classsystem 'Code', party_id 511, usage stop is NULL)
+  - `taxonobservation.int_currPlantCommon` set to common from [temptbl_std_plantnames](https://github.com/NCEAS/vegbank/blob/master/src/sql/create_temp_tbls.sql#L20) based on int_origplantconcept_id (classsystem 'English Common', party_id 511, usage stop is NULL)
+- Observation original comm interpretations (_first one created_)
+  - `observation.interp_orig_ci_ID` set to comminterpretation.comminterpretation_ID via commclass with min(classStartDate)
+  - `observation.interp_orig_cc_ID` set to commconcept_ID from comminterpretation using interp_orig_ci_ID
+  - `observation.interp_orig_sciname` set to sciname from temptbl_std_commnames using interp_orig_ci_ID
+  - `observation.interp_orig_code` set to code from temptbl_std_commnames using interp_orig_ci_ID
+  - `observation.interp_orig_party_ID` set to party_ID from classcontributor via comminterpretation using using interp_orig_ci_ID **LIMIT 1**
+  - `observation.interp_orig_partyName` set to party_id_transl from [view_party_transl](https://github.com/NCEAS/vegbank/blob/64e3696f1a21f5959367ef6c4eded712c5b4b890/src/sql/create_vegbank_views.sql#L120) using interp_orig_ci_ID
+- Observation current comm interpretations (_last one created based on commclass.classstartdate_)
+  - `observation.interp_current_ci_ID` set to comminterpretation.comminterpretation_ID via commclass with max(classStartDate)
+  - If interp_current_ci_ID == interp_orig_ci_ID, set `curr` to what was just set for `orig` everywhere (cc_ID, sciname, code, party_ID, partyname), else repeat the 5 updates above using interp_current_ci_ID instead of interp_orig_ci_ID
+  - `observation.interp_bestfit_ci_ID` set to comminterpretation_ID from [view_comminterp_more] LIMIT 1 ordered by classfitnum (asc), classconfidencenum (desc)
+  - If interp_bestfit_ci_ID == interp_orig_ci_ID, set `curr` to what was just set for `orig` everywhere (cc_ID, sciname, code, party_ID, partyname), else if interp_bestfit_ci_ID == interp_current_ci_ID use what was just set for `curr` everywhere, else repeat the 5 updates above using interp_current_ci_ID
+- Observation top taxa
+  - `observation.topTaxon2Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 1
+  - `observation.topTaxon3Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 2
+  - `observation.topTaxon4Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 3
+  - `observation.topTaxon5Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 4
+  - `observation.topTaxon1Name` set to `coalesce(int_currplantscinamenoauth, authorplantName)` from view_taxonobs_withmaxcover ordered by maxcover limit 1 offset 0
+  - `observation.latitude` potentially round `reallatitude` depending on confidentialitystatus (see [here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1888))
+  - `observation.longitude` potentially round `reallongitude` depending on confidentialitystatus (see [here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1888))
+- _(more TBD? -- see [starting here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1904))_
