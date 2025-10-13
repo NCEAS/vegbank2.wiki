@@ -49,12 +49,6 @@ The `commCorrelation` table (currently 34,377 records) documents a particular re
 
 The original VegBank application maintains a number of denormalized and calculated fields for performance reasons, beyond what is documented in the [ERD](http://vegbank.org/vegdocs/design/erd/vegbank_erd.pdf). We need to either live without them, or introduce logic somewhere for keeping them updated. 
 
-- Observation counts (calculated fields)
-  - `commConcept.d_obscount`
-  - `plantConcept.d_obscount`
-  - `namedPlace.d_obscount`
-  - `party.d_obscount`
-  - `project.d_obscount`
 - Embargo info
   - `plot.emb_plot`
   - `observation.emb_observation`
@@ -81,5 +75,20 @@ The original VegBank application maintains a number of denormalized and calculat
   - `commusage.commconcept_id` (set from commstatus)
   - `commusage.commname` (set from commname)
   - `commusage.party_id` (set from commstatus)
-  - `
-- _(more TBD -- see [starting here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1652))_
+- Observation denorms
+  - `comminterpretation.commname` (set from commname)
+  - `plot.country`: set to min(placename) from namedplace via place where placesystem='area|country|territory'
+  - `plot.stateProvince`: set to min(placename) from namedplace via place where placesystem='region|state|province'
+  - `stratum.stratummethod_id`: set to stratummethod_id from stratumtype
+  - `stratum.stratumname`: set to stratumname from stratumtype
+  - `taxonimportance.stratumheight`: set to stratumheight from stratum
+  - `taxonimportance.stratumbase`: set to stratumbase from stratum
+- Observation counts (calculated fields)
+  - `commConcept.d_obscount`: set to count(distinct observation_id) from view_notemb_taxonobservation via taxoninterpretation
+  - `plantConcept.d_obscount`: set to count(distinct observation_id) from view_notemb_commclass via comminterpretation
+  - `namedPlace.d_obscount`: set to count(1) from place
+  - `party.d_obscount`: set to countallcontrib from view_browseparty_all_count
+  - `project.d_obscount`: set to count(1) from view_notemb_observation
+  - `project.d_lastPlotAddedDate` set to max(dateentered) from view_notemb_observation
+  - `taxonimportance.coverCode`: set via [multi-step logic](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1713)!
+- _(more TBD -- see [starting here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1728))_
