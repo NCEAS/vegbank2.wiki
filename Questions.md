@@ -69,4 +69,17 @@ The original VegBank application maintains a number of denormalized and calculat
   - `stemlocation.emb_stemlocation`
   - `taxoninterpretation.emb_taxoninterpretation`
   - `taxonalt.emb_taxonalt`
-- _(more TBD -- see [here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties))_
+- Plant concept info
+  - `plantconcept.plantname` (set from plantname)
+  - `plantconcept.d_currentaccepted` (set from plantstatus where (stopdate is null OR stopdate>now()) AND lower(plantconceptstatus)='accepted'))
+  - `plantusage.plantconcept_id` (set from plantstatus)
+  - `plantusage.plantname` (set from plantname)
+  - `plantusage.party_id` (set from plantstatus)
+- Plant concept info
+  - `commconcept.commname` (set from commname)
+  - `commconcept.d_currentaccepted` (set from commstatus where (stopdate is null OR stopdate>now()) AND lower(commconceptstatus)='accepted'))
+  - `commusage.commconcept_id` (set from commstatus)
+  - `commusage.commname` (set from commname)
+  - `commusage.party_id` (set from commstatus)
+  - `
+- _(more TBD -- see [starting here](https://github.com/NCEAS/vegbank/blob/master/src/java/org/vegbank/common/SQLStore.properties#L1652))_
